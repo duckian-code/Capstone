@@ -1,5 +1,5 @@
-import { useEffect, useRef } from "react";
-import type { ConversationMessage } from "../../data/models/conversation-types.ts";
+import { useLayoutEffect, useRef, useState } from "react";
+import type { ConversationMessage, ConversationStatus } from "../../data/models/conversation-types.ts";
 import { StickyMessageText } from "../sticky/StickyMessageText.tsx";
 import { useStickies } from "../sticky/StickyProvider.tsx";
 import type { FeedbackBadges } from "../../services/feedback-state";
@@ -13,6 +13,11 @@ interface Props {
     onSelectMessage: (id: string) => void;
     feedbackBadges: FeedbackBadges;
     visible?: boolean;
+    latestAssistantId?: string;
+    status?: ConversationStatus;
+    languageCode?: string;
+    showTail?: boolean;
+    pendingUserMessageId?: string;
 }
 
 const timeFormat = new Intl.DateTimeFormat(undefined, {
@@ -20,30 +25,50 @@ const timeFormat = new Intl.DateTimeFormat(undefined, {
     minute: "2-digit"
 });
 
-export function MessageHistory({threadId, prompt, messages, selectedMessageId, onSelectMessage, feedbackBadges, visible = true}: Props) {
+export function MessageHistory({threadId, prompt, messages, selectedMessageId, onSelectMessage, feedbackBadges, visible = true, latestAssistantId, status = "idle", languageCode, showTail = false, pendingUserMessageId}: Props) {
     const containerRef = useRef<HTMLDivElement>(null);
     const followLatest = useRef(true);
+    const [awayFromLatest, setAwayFromLatest] = useState(false);
     const { loading: stickiesLoading, error: stickiesError, reload: reloadStickies } = useStickies();
 
 
-    useEffect(() => {
+    useLayoutEffect(() => {
         followLatest.current = true;
+        setAwayFromLatest(false);
     }, [threadId]);
 
-    useEffect(() => {
+    useLayoutEffect(() => {
         const container = containerRef.current;
-
         if (visible && container && followLatest.current) {
             container.scrollTop = container.scrollHeight;
         }
     }, [messages, threadId, visible]);
 
+    useLayoutEffect(() => {
+        const container = containerRef.current;
+        if (!container || !visible) return;
+        const observer = new ResizeObserver(() => {
+            if (followLatest.current) container.scrollTop = container.scrollHeight;
+            const atBottom = container.scrollHeight - container.scrollTop - container.clientHeight < 64;
+            if (atBottom) followLatest.current = true;
+            setAwayFromLatest(!atBottom);
+        });
+        observer.observe(container);
+        return () => observer.disconnect();
+    }, [visible]);
+
+    const completedReply = showTail && visible && status === "idle"
+        ? messages.find(message => message.id === latestAssistantId)?.content ?? ""
+        : "";
+
     return (
+        <div className="cw-history-frame">
         <div ref={containerRef}
              className="cw-history"
              role="region"
              aria-label="Message history"
              tabIndex={0}
+             lang={languageCode}
              onScroll={(event) => {
                  const element = event.currentTarget;
 
@@ -51,6 +76,7 @@ export function MessageHistory({threadId, prompt, messages, selectedMessageId, o
                      element.scrollHeight -
                      element.scrollTop -
                      element.clientHeight < 64;
+                 setAwayFromLatest(!followLatest.current);
              }}>
 
             {stickiesLoading && (
@@ -83,11 +109,11 @@ export function MessageHistory({threadId, prompt, messages, selectedMessageId, o
             ) : (
                 <ol className="cw-messages">
                     {messages.map((message) => (
-                        <li key={message.id} className={`cw-message cw-message-${message.role}`}>
-                            <article aria-label={message.role === "user" ? "Your message" : "Mascot message"}>
+                        <li key={message.id} className={`cw-message cw-message-${message.role}${showTail && message.id === latestAssistantId ? " cw-message-latest" : ""}`}>
+                            <article aria-label={message.role === "user" ? "Your message" : "Dot message"}>
                                 <div className="cw-message-meta">
                                     <strong>
-                                        {message.role === "user" ? "You" : "Mascot"}
+                                        {message.role === "user" ? "You" : "Dot"}
                                     </strong>
 
                                     <time dateTime={message.createdAt}>
@@ -95,12 +121,14 @@ export function MessageHistory({threadId, prompt, messages, selectedMessageId, o
                                     </time>
                                 </div>
 
-                                <StickyMessageText
+                                {(message.id === latestAssistantId && status !== "idle") || message.id === pendingUserMessageId ? (
+                                    <p className="cw-message-text">{message.content}</p>
+                                ) : <StickyMessageText
                                     key={JSON.stringify([message.id, message.content])}
                                     messageId={message.id}
                                     text={message.content}
-                                />
-                                    {message.role === "user" && (
+                                />}
+                                    {message.role === "user" && message.id !== pendingUserMessageId && (
                                             <FeedbackTutorialCue
                                                 messageId={message.id}
                                                 available={!!feedbackBadges[message.id]?.available}
@@ -128,6 +156,18 @@ export function MessageHistory({threadId, prompt, messages, selectedMessageId, o
                     ))}
                 </ol>
             )}
+        </div>
+        {awayFromLatest && visible && <button className="cw-jump-latest" type="button" onClick={() => {
+            const container = containerRef.current;
+            if (!container) return;
+            followLatest.current = true;
+            container.scrollTop = container.scrollHeight;
+            container.focus({ preventScroll: true });
+            setAwayFromLatest(false);
+        }}>Jump to latest ↓</button>}
+        <span className="mascot-speech-announcement" role="status" aria-live="polite" aria-atomic="true" lang={languageCode}>
+            {completedReply}
+        </span>
         </div>
     );
 }

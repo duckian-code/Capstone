@@ -128,7 +128,7 @@ body,
   padding: 2rem;
 }
 
-@media (max-width: 1000px) {
+@media (max-width: 700px) {
   .conversation-screen {
     height: auto;
     min-height: 100dvh;

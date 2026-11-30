@@ -50,3 +50,13 @@ OVERALL TIPS:
 		* Hard to read fonts are bad
 * Rehearse, rehearse, and REHEARSE AGAINNNNNN
 * DON'T TOUCH CAPSTONE BEFORE GOING ON IT GIVES IT GREMLINS
+* ONE POINT - ONE SLIDE
+* Assertion-Evidence Approach
+	* Complete sentence that asserts what you wanna say, visual proof to back it up
+	* USE THIS FOR CEFR
+	* Use for tech stack
+		* I used this to solve this
+		* This reduced load times by x %
+* Use visuals to support claims - should always be relevant (unless you have no choice and just need to fill the space)
+* FOLLOW THE STORY
+	* Problem - Research - Solution - Results - Impact

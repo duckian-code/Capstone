@@ -4,7 +4,7 @@ import { useStoredText } from "../../hooks/useStoredText";
 import { SpellingTextarea } from "./SpellingTextarea";
 import { useInlineSpelling } from "../../hooks/useInlineSpelling.ts";
 import { LANGUAGE_OPTIONS } from "../../data/models/onboarding-types";
-import { EnglishDictionaryButton } from "../dictionary/EnglishDictionaryButton";
+import "../dictionary/english-dictionary.css";
 import { invoke } from "../../services/recovery";
 import { parseCommandError } from "../../services/command-error";
 
@@ -320,11 +320,7 @@ export function MessageComposer({ userId, threadId, language, disabled, canCance
         <form className="cw-composer" onSubmit={submit}>
             <div className="cw-composer-heading">
                 <label htmlFor={id}>Write in {languageLabel}</label>
-                <EnglishDictionaryButton
-                    key={`${userId}:${language}`}
-                    language={language}
-                    label={languageLabel}
-                />
+
             </div>
 
             <div className="cw-composer-input-row">
@@ -375,7 +371,7 @@ export function MessageComposer({ userId, threadId, language, disabled, canCance
                     {languageError}
                 </p>
             )}
-            <div className="cw-composer-footer">
+            <div className="cw-composer-footer cw-text-composer-footer">
                 <small id={`${id}-help`}>
                     {busy
                         ? "Cancel to return your message here for editing."
@@ -386,20 +382,7 @@ export function MessageComposer({ userId, threadId, language, disabled, canCance
                     {draft.length}/{MAX_LENGTH}
                 </small>
 
-                <button
-                    type="button"
-                    disabled={
-                        disabled ||
-                        busy ||
-                        checkingLanguage ||
-                        spelling.saving ||
-                        spelling.checking ||
-                        !draft.trim()
-                    }
-                    onClick={() => void spelling.check()}
-                >
-                    {spelling.checking ? "Checking…" : "Check spelling"}
-                </button>
+
 
                 {busy ? (
                     <button

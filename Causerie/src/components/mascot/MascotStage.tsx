@@ -12,6 +12,7 @@ interface Props {
     historyUnavailable: boolean;
     languageCode?: string;
     children: ReactNode;
+    compact?: boolean;
 }
 
 const statusText: Record<ConversationStatus, string> = {
@@ -28,19 +29,20 @@ export function MascotStage({
                                 historyUnavailable,
                                 languageCode,
                                 children,
+                                compact = false,
                             }: Props) {
     return (
-        <section className="cw-stage" aria-label="Conversation partner">
+        <section className={`cw-stage${compact ? " cw-stage-compact" : ""}`} aria-label="Conversation partner">
             <p className="cw-status" role="status">
                 {statusText[status]}
             </p>
 
-            <MascotSpeech
+            {!compact && <MascotSpeech
                 key={threadId}
                 message={message}
                 status={status}
                 unavailable={historyUnavailable}
-                languageCode={languageCode}/>
+                languageCode={languageCode}/>}
 
             <div className="cw-mascot">
                 {children}

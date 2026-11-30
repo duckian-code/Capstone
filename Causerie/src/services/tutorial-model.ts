@@ -69,6 +69,6 @@ export function eligible(state: TutorialProgress): boolean {
     return state.exchanges - state.lastResolved >= gap;
 }
 export const LABELS: Record<Lesson, string> = {
-    translation: 'Translate a word', hint: 'Understand a phrase', teacher: 'Get help with a reply', sticky: 'Keep a useful note',
+    translation: 'Look up a word', hint: 'Understand a phrase', teacher: 'Get help with a reply', sticky: 'Keep a useful note',
     goals: 'Choose a learning goal', reminders: 'Set a practice reminder', spelling: 'Check spelling', profile: 'User settings', settings: 'Application settings', voice: 'Explore vocal threads',
 };

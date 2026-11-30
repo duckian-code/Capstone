@@ -1,20 +1,21 @@
 import { useEffect, useState } from "react";
 
-const NARROW_LAYOUT_QUERY = "(max-width: 1000px)";
-export function useNarrowLayout() {
-    const [narrow, setNarrow] = useState(
-        () => window.matchMedia(NARROW_LAYOUT_QUERY).matches,
-    );
-
+export function useMediaQuery(query: string) {
+    const [matches, setMatches] = useState(() => window.matchMedia(query).matches);
     useEffect(() => {
-        const query = window.matchMedia(NARROW_LAYOUT_QUERY);
-        const update = () => setNarrow(query.matches);
-
+        const media = window.matchMedia(query);
+        const update = () => setMatches(window.matchMedia(query).matches);
         update();
-        query.addEventListener("change", update);
-
-        return () => query.removeEventListener("change", update);
-    }, []);
-
-    return narrow;
+        media.addEventListener("change", update);
+        // Some embedded webviews report viewport changes before their media-query event.
+        window.addEventListener("resize", update);
+        return () => {
+            media.removeEventListener("change", update);
+            window.removeEventListener("resize", update);
+        };
+    }, [query]);
+    return matches;
+}
+export function useNarrowLayout() {
+    return useMediaQuery("(max-width: 700px)");
 }

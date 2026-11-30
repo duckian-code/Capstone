@@ -298,7 +298,7 @@
 }
 
 /* Desktop: float over column three, immediately below its header. */
-@media (min-width: 1001px) {
+@media (min-width: 701px) {
     .cw {
         position: relative;
     }
@@ -329,7 +329,7 @@
 }
 
 /* Mobile: retain the compact floating panel. */
-@media (max-width: 1000px) {
+@media (max-width: 700px) {
     .cw > .cw-tutorial-rail:has(.tutorial-discovery) {
         display: block;
         position: fixed;

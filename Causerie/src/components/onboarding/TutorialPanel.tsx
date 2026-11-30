@@ -10,7 +10,7 @@ import { reminders } from '../../services/reminders';
 import { TutorialDiscovery } from "./TutorialDiscovery";
 
 const COPY: Record<Lesson, string> = {
-    translation: 'Select one word in Dot’s message and choose Translate to see its meaning.',
+    translation: 'Select one word in Dot’s message and choose Dictionary to see its meaning.',
     hint: 'Select a phrase in a message and choose Get hint for a clue about its meaning.',
     teacher: 'Ask Dot a question when you want help composing your reply.',
     sticky: 'Attach your own note to a useful phrase or a correction you want to remember.',
@@ -21,8 +21,8 @@ const COPY: Record<Lesson, string> = {
     settings: 'Adjust your language, goals, reminders, and application preferences.',
     voice: 'Explore Text and Voice formats in New thread. You do not need to create a thread or use a microphone.',
 };
-export function TutorialPanel({ messages, threadId, voice, busy, onCreateThread }: {
-    messages: ConversationMessage[]; threadId: string; voice: boolean; busy: boolean; onCreateThread: () => void;
+export function TutorialPanel({ messages, threadId, voice, busy, onCreateThread, onAskDot }: {
+    messages: ConversationMessage[]; threadId: string; voice: boolean; busy: boolean; onCreateThread: () => void; onAskDot: () => void;
 }) {
     const store = useTutorial();
     const settings = useSettings();
@@ -92,8 +92,7 @@ export function TutorialPanel({ messages, threadId, voice, busy, onCreateThread 
         else if (id === 'settings') settings.openSettings();
         else if (id === 'voice') onCreateThread();
         else if (id === 'teacher') {
-            const panel = document.querySelector<HTMLDetailsElement>('.cw-ask-dot');
-            if (panel) { panel.open = true; panel.scrollIntoView({ block: 'nearest' }); panel.querySelector<HTMLTextAreaElement>('textarea')?.focus(); }
+            onAskDot();
         } else {
             const composer = document.querySelector<HTMLTextAreaElement>('.spelling-input textarea');
             composer?.scrollIntoView({ block: 'nearest' }); composer?.focus();

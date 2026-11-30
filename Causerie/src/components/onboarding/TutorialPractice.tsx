@@ -175,14 +175,14 @@ export function TutorialPractice({
 
     const title =
         lesson === "translation"
-            ? "Click and drag to highlight a word to translate"
+            ? "Click and drag to highlight a word to look up"
             : lesson === "hint"
                 ? "Click and drag to highlight a phrase for a hint"
                 : "Click and drag to highlight text for a sticky";
 
     const actionLabel =
         lesson === "translation"
-            ? "Translate"
+            ? "Dictionary"
             : lesson === "hint"
                 ? "Get hint"
                 : "Create sticky";

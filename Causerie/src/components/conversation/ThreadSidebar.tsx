@@ -6,6 +6,7 @@ interface Props {
     threads: ConversationSummary[];
     activeThreadId: string;
     disabled?: boolean;
+    inert?: boolean;
     onSelect: ( id: string ) => void;
     onCreate: () => void;
     onRename: (id: string, title: string) => Promise<void>;
@@ -16,13 +17,14 @@ export function ThreadSidebar({
                                   threads,
                                   activeThreadId,
                                   disabled = false,
+                                  inert = false,
                                   onSelect,
                                   onCreate,
                                   onRename,
                                   onDelete,
                               }: Props) {
     return (
-        <aside className="cw-sidebar">
+        <aside className="cw-sidebar" inert={inert}>
             <header className="cw-brand-header">
                 <h1 className="cw-brand" tabIndex={-1}>Causerie</h1>
             </header>

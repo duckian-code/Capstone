@@ -1,12 +1,13 @@
 import {LearningContext} from "../../data/models/conversation-types.ts";
 import {useConversationController} from "../../hooks/useConversationController.ts";
-import {useCallback, useState} from "react";
+import {useCallback, useEffect, useRef, useState} from "react";
 import {ErrorToast, Toast} from "../ErrorToast.tsx";
 import {ConversationWorkspace} from "./ConversationWorkspace.tsx";
 import {MascotCanvas} from "../mascot/MascotCanvas.tsx";
 import {ThreadCreationDialog} from "../ThreadCreationDialog.tsx";
 import {StickyProvider} from "../sticky/StickyProvider.tsx";
 import { DictionaryProvider } from "../dictionary/DictionaryProvider";
+import { useMediaQuery } from "../../hooks/useNarrowLayout";
 import type { MobileView } from "./ConversationWorkspace";
 import { ThreadSidebar } from "./ThreadSidebar";
 
@@ -28,6 +29,15 @@ export function ConversationScreen(props: Props) {
 
 function ConversationSession({ userId, context }: Props) {
     const conversation = useConversationController(userId);
+    const wide = useMediaQuery("(min-width: 1100px)");
+    const toolsChosen = useRef(false);
+    const [toolsOpen, setToolsOpen] = useState(() => window.matchMedia("(min-width: 1100px)").matches);
+    // Follow initial window sizing (including maximization) until the user chooses.
+    useEffect(() => { if (!toolsChosen.current) setToolsOpen(wide); }, [wide]);
+    const changeToolsOpen = useCallback((open: boolean) => {
+        toolsChosen.current = true;
+        setToolsOpen(open);
+    }, []);
     const [selectedMessageId, setSelectedMessageId] = useState<string | null>(null);
     const [toast, setToast] = useState<Toast | null>(null);
     const [creationOpen, setCreationOpen] = useState(false);
@@ -170,6 +180,8 @@ function ConversationSession({ userId, context }: Props) {
             </div>
 
             <ConversationWorkspace
+                toolsOpen={toolsOpen}
+                onToolsOpenChange={changeToolsOpen}
                 userId={userId}
                 threads={conversation.threads}
                 activeThread={conversation.activeThread}

@@ -1,29 +1,20 @@
-import { TutorialPanel } from "../onboarding/TutorialPanel";
-import { useEffect, useLayoutEffect, useRef } from "react";
-import type { ReactNode } from "react";
-
-import type {
-    ConversationMessage,
-    ConversationStatus,
-    ConversationSummary,
-    LearningContext,
-} from "../../data/models/conversation-types";
-
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import type { ReactNode, KeyboardEvent } from "react";
+import type { ConversationMessage, ConversationStatus, ConversationSummary, LearningContext } from "../../data/models/conversation-types";
 import { useNarrowLayout } from "../../hooks/useNarrowLayout";
 import { useFeedbackBadges } from "../../hooks/useFeedbackBadges";
 import { LANGUAGE_OPTIONS } from "../../data/models/onboarding-types";
-
 import { ThreadSidebar } from "./ThreadSidebar";
 import { MascotStage } from "../mascot/MascotStage";
 import { MessageComposer } from "./MessageComposer";
 import { MessageHistory } from "./MessageHistory";
-import { FeedbackPanel } from "./FeedbackPanel";
-
-import "./conversation.css";
+import { LearningTools, type LearningTool } from "./LearningTools";
+import { useDictionary } from "../dictionary/DictionaryProvider";
 import { VoiceComposer } from "./VoiceComposer";
-import { AskDotPanel } from "./AskDotPanel";
-
-import { FeedbackTutorialCue } from "../onboarding/FeedbackTutorialCue.tsx";
+import { FeedbackTutorialCue } from "../onboarding/FeedbackTutorialCue";
+import { TutorialPanel } from "../onboarding/TutorialPanel";
+import "./conversation.css";
+import "./workspace-layout.css";
 
 export type MobileView =
     | "threads"
@@ -33,6 +24,8 @@ export type MobileView =
 
 interface Props {
     userId: string;
+    toolsOpen: boolean;
+    onToolsOpenChange: (open: boolean) => void;
     threads: ConversationSummary[];
     activeThread: ConversationSummary;
     context: LearningContext;
@@ -70,155 +63,82 @@ interface Props {
 export function ConversationWorkspace(props: Props) {
     const narrow = useNarrowLayout();
     const workspaceRef = useRef<HTMLElement>(null);
-    const practiceHeaderContentRef = useRef<HTMLDivElement>(null);
-    const conversationHeaderContentRef = useRef<HTMLDivElement>(null);
+    const headerRef = useRef<HTMLElement>(null);
+    useLayoutEffect(() => {
+        const header = headerRef.current;
+        if (!header) return;
+        const update = () => workspaceRef.current?.style.setProperty("--cw-context-height", `${header.getBoundingClientRect().height}px`);
+        const observer = new ResizeObserver(update);
+        observer.observe(header);
+        update();
+        return () => observer.disconnect();
+    }, []);
+    const toggleRef = useRef<HTMLButtonElement>(null);
+    const { request: dictionaryRequest, consumeRequest } = useDictionary();
+    const [activeTool, setActiveTool] = useState<LearningTool>("feedback");
+    const [toolFocusRequest, setToolFocusRequest] = useState(0);
+    const handledDictionaryRequest = useRef<number | null>(null);
+    const toolsVisible = narrow ? props.mobileView === "feedback" : props.toolsOpen;
 
-    const feedback = useFeedbackBadges(props.activeThread.id);
-
-    const selectedMessage = props.messages.find(
-        (message) =>
-            message.id === props.selectedMessageId &&
-            message.id !== props.pendingUserMessageId &&
-            message.role === "user",
-    ) ?? null;
-
-    let latestUserMessage: ConversationMessage | null = null;
-    let latestAssistantMessage: ConversationMessage | null = null;
-
-    if (!props.historyLoading && !props.historyError) {
-        for (let index = props.messages.length - 1; index >= 0; index--) {
-            const message = props.messages[index];
-
-            if (
-                !latestUserMessage &&
-                message.role === "user" &&
-                message.id !== props.pendingUserMessageId
-            ) {
-                latestUserMessage = message;
-            }
-
-            if (!latestAssistantMessage && message.role === "assistant") {
-                latestAssistantMessage = message;
-            }
-
-            if (latestUserMessage && latestAssistantMessage) break;
-        }
-    }
-
-    const feedbackMessage = narrow
-        ? selectedMessage ?? latestUserMessage
-        : selectedMessage;
-
-    const feedbackBadge = feedbackMessage
-        ? feedback.badges[feedbackMessage.id]
-        : undefined;
-
-    const feedbackVisible =
-        !narrow || props.mobileView === "feedback";
-
-    const mobileTitle = {
-        threads: "Causerie",
-        mascot: props.activeThread.title,
-        history: "Conversation history",
-        feedback: "Feedback",
-    }[props.mobileView];
-
-    const languageCode = LANGUAGE_OPTIONS.find(
-        (option) => option.value === props.context.language,
-    )?.code;
+    const closeTools = useCallback(() => {
+        props.onToolsOpenChange(false);
+        requestAnimationFrame(() => toggleRef.current?.focus({ preventScroll: true }));
+    }, [props.onToolsOpenChange]);
+    const openTool = useCallback((tool: LearningTool) => {
+        setActiveTool(tool);
+        setToolFocusRequest(value => value + 1);
+        if (narrow) props.onMobileViewChange("feedback");
+        else props.onToolsOpenChange(true);
+    }, [narrow, props.onMobileViewChange, props.onToolsOpenChange]);
 
     useEffect(() => {
+        if (!toolsVisible && !narrow && workspaceRef.current?.querySelector(".cw-tools")?.contains(document.activeElement)) {
+            toggleRef.current?.focus({ preventScroll: true });
+        }
+    }, [toolsVisible, narrow]);
+    useEffect(() => {
+        if (!dictionaryRequest || handledDictionaryRequest.current === dictionaryRequest.id) return;
+        handledDictionaryRequest.current = dictionaryRequest.id;
+        openTool("dictionary");
+        consumeRequest(dictionaryRequest.id);
+    }, [dictionaryRequest, openTool, consumeRequest]);
+
+    const feedback = useFeedbackBadges(props.activeThread.id);
+    const available = !props.historyLoading && !props.historyError;
+    const selectedMessage = available ? props.messages.find(message =>
+        message.id === props.selectedMessageId && message.id !== props.pendingUserMessageId && message.role === "user",
+    ) ?? null : null;
+    const latestUserMessage = available ? [...props.messages].reverse().find(message =>
+        message.role === "user" && message.id !== props.pendingUserMessageId,
+    ) ?? null : null;
+    const latestAssistantMessage = available ? [...props.messages].reverse().find(message => message.role === "assistant") ?? null : null;
+    const feedbackMessage = narrow ? selectedMessage ?? latestUserMessage : selectedMessage;
+    const feedbackBadge = feedbackMessage ? feedback.badges[feedbackMessage.id] : undefined;
+    const mobileTitle = {
+        threads: "Causerie", mascot: props.activeThread.title, history: "Conversation history",
+        feedback: activeTool === "feedback" ? "Feedback" : "Learning Tools",
+    }[props.mobileView];
+    const language = LANGUAGE_OPTIONS.find(option => option.value === props.context.language);
+    useEffect(() => {
         if (!narrow) return;
-
-        const selector = props.mobileView === "threads"
-            ? ".cw-brand"
-            : ".cw-mobile-title";
-
-        workspaceRef.current
-            ?.querySelector<HTMLElement>(selector)
-            ?.focus({ preventScroll: true });
+        workspaceRef.current?.querySelector<HTMLElement>(props.mobileView === "threads" ? ".cw-brand" : ".cw-mobile-title")?.focus({ preventScroll: true });
     }, [narrow, props.mobileView, props.activeThread.id]);
 
     function selectMessage(id: string) {
         props.onSelectMessage(id);
-
-        if (narrow) {
-            props.onMobileViewChange("feedback");
+        openTool("feedback");
+    }
+    function toolsKeyDown(event: KeyboardEvent<HTMLElement>) {
+        if (event.defaultPrevented || narrow) return;
+        if (event.key === "Escape") {
+            event.preventDefault();
+            closeTools();
         }
+
     }
 
-    useLayoutEffect(() => {
-        const workspace = workspaceRef.current;
-        const practiceContent = practiceHeaderContentRef.current;
-        const conversationContent = conversationHeaderContentRef.current;
-
-        if (!workspace) return;
-
-        if (narrow || !practiceContent || !conversationContent) {
-            workspace.style.removeProperty("--cw-shared-header-height");
-            return;
-        }
-
-        let frame = 0;
-
-        function requiredHeight(content: HTMLElement): number {
-            const header = content.parentElement;
-            if (!header) return 0;
-
-            const style = getComputedStyle(header);
-            const pixels = (value: string) => Number.parseFloat(value) || 0;
-
-            return (
-                content.getBoundingClientRect().height +
-                pixels(style.paddingTop) +
-                pixels(style.paddingBottom) +
-                pixels(style.borderTopWidth) +
-                pixels(style.borderBottomWidth)
-            );
-        }
-
-        function measure() {
-            frame = 0;
-
-            const height = Math.ceil(
-                Math.max(
-                    110,
-                    requiredHeight(practiceContent!),
-                    requiredHeight(conversationContent!),
-                ),
-            );
-
-            workspace!.style.setProperty(
-                "--cw-shared-header-height",
-                `${height}px`,
-            );
-        }
-
-        function scheduleMeasure() {
-            if (!frame) {
-                frame = requestAnimationFrame(measure);
-            }
-        }
-
-        const observer = new ResizeObserver(scheduleMeasure);
-        observer.observe(practiceContent);
-        observer.observe(conversationContent);
-
-        measure();
-
-        return () => {
-            observer.disconnect();
-            cancelAnimationFrame(frame);
-            workspace.style.removeProperty("--cw-shared-header-height");
-        };
-    }, [narrow]);
-
-    return (
-        <main
-            ref={workspaceRef}
-            className="cw"
-            data-mobile-view={props.mobileView}
-        >
+    return <main ref={workspaceRef} className="cw cw-redux" data-mobile-view={props.mobileView}
+        data-tools-docked={!narrow && props.toolsOpen || undefined}>
             <header className="cw-mobile-toolbar">
                 <button
                     type="button"
@@ -254,6 +174,12 @@ export function ConversationWorkspace(props: Props) {
                         History
                     </button>
 
+                    <button type="button" aria-label="Open learning tools"
+                        aria-pressed={props.mobileView === "feedback"}
+                        onClick={() => openTool(activeTool)}>
+                        Learning tools
+                    </button>
+
                     {feedbackBadge?.available && (
                         <FeedbackTutorialCue
                             messageId={feedbackMessage?.id ?? ""}
@@ -268,9 +194,9 @@ export function ConversationWorkspace(props: Props) {
                                         ? "Open unread feedback"
                                         : "Open feedback"
                                 }
-                                aria-pressed={props.mobileView === "feedback"}
+                                aria-pressed={props.mobileView === "feedback" && activeTool === "feedback"}
                                 onClick={() =>
-                                    props.onMobileViewChange("feedback")
+                                    openTool("feedback")
                                 }
                             >
                                 <span aria-hidden="true">!</span>
@@ -288,56 +214,68 @@ export function ConversationWorkspace(props: Props) {
                 </nav>
             </header>
 
-            <ThreadSidebar
-                threads={props.threads}
-                activeThreadId={props.activeThread.id}
-                disabled={props.navigationDisabled}
-                onSelect={props.onSelectThread}
-                onCreate={props.onCreateThread}
-                onRename={props.onRenameThread}
-                onDelete={props.onDeleteThread}
-            />
 
-            <section className="cw-practice" aria-label="Practice area">
-                <header className="cw-context">
-                    <div
-                        ref={practiceHeaderContentRef}
-                        className="cw-header-content">
-                        <h2>
-                            {props.context.language}
-                            {props.context.proficiency
-                                ? ` · ${props.context.proficiency}`
-                                : ""}
-                        </h2>
+        <ThreadSidebar threads={props.threads} activeThreadId={props.activeThread.id}
+            disabled={props.navigationDisabled} onSelect={props.onSelectThread}
+            onCreate={props.onCreateThread} onRename={props.onRenameThread} onDelete={props.onDeleteThread} />
 
-                        {props.context.goals.length > 0 && (
-                            <>
-                                <p className="cw-muted">Learning goals</p>
+        <section className="cw-workspace-main" aria-label={props.activeThread.title}>
+            <header ref={headerRef} className="cw-workspace-header">
+                <div className="cw-language-context">
+                    <h2>{language?.label ?? props.context.language}</h2>
+                    {props.context.proficiency && <span className="cw-muted">{props.context.proficiency}</span>}
+                    <p className="cw-thread-language">Thread language: {language?.label ?? props.context.language}</p>
+                </div>
+                <div className="cw-context-goals">
+                    <p>Learning goals</p>
+                    <ul className="cw-goals">{props.context.goals.map(goal => <li key={goal}>{goal}</li>)}</ul>
+                    {props.context.goals.length === 0 && <p className="cw-muted">No goals selected</p>}
+                </div>
+                <div className="cw-workspace-actions">
+                    <time dateTime={props.activeThread.createdAt} aria-label="Conversation date">
+                        {new Date(props.activeThread.createdAt).toLocaleDateString()}
+                    </time>
 
-                                <ul className="cw-goals">
-                                    {props.context.goals.map((goal) => (
-                                        <li key={goal}>{goal}</li>
-                                    ))}
-                                </ul>
-                            </>
-                        )}
-                    </div>
-                </header>
+                </div>
+                {feedback.error && <div className="cw-feedback-error" role="alert">
+                    Could not update feedback indicators: {feedback.error}
+                    <button type="button" onClick={() => void feedback.refresh()}>Retry</button>
+                </div>}
+            </header>
+                <button ref={toggleRef} type="button" className="cw-tools-toggle"
+                    aria-label={props.toolsOpen ? "Close learning tools" : "Open learning tools"}
+                    title={props.toolsOpen ? "Close learning tools" : "Open learning tools"}
+                    aria-controls="workspace-learning-tools" aria-expanded={props.toolsOpen}
+                    onClick={() => props.toolsOpen ? closeTools() : openTool(activeTool)}>
+                    <span aria-hidden="true">{props.toolsOpen ? "›" : "‹"}</span>
+                </button>
+            <div className="cw-conversation-body">
 
-                <MascotStage
-                    threadId={props.activeThread.id}
-                    status={props.status}
-                    message={latestAssistantMessage}
-                    historyUnavailable={
-                        props.historyLoading || Boolean(props.historyError)
-                    }
-                    languageCode={languageCode}
-                >
-                    {props.mascot}
-                </MascotStage>
-
+                <div className="cw-partner">
+                    <MascotStage threadId={props.activeThread.id} status={props.status}
+                        message={latestAssistantMessage} historyUnavailable={!available}
+                        languageCode={language?.code} compact={!narrow}>
+                        {props.mascot}
+                    </MascotStage>
+                </div>
+                <div className="cw-timeline">
+                    {props.historyLoading ? <div className="cw-history" role="status">Loading conversation…</div>
+                        : props.historyError ? <div className="cw-history">
+                            <p role="alert">{props.historyError}</p>
+                            <button type="button" onClick={props.onRetryHistory}>Retry loading</button>
+                        </div> : <MessageHistory threadId={props.activeThread.id} prompt={props.activeThread.prompt}
+                            messages={props.messages} selectedMessageId={props.selectedMessageId}
+                            onSelectMessage={selectMessage} feedbackBadges={feedback.badges}
+                            visible={!narrow || props.mobileView === "history"}
+                            latestAssistantId={latestAssistantMessage?.id} status={props.status}
+                            languageCode={language?.code} showTail={!narrow} pendingUserMessageId={props.pendingUserMessageId} />}
+                </div>
+            </div>
+            <div className="cw-compose-area">
                 <div className="tutorial-slot">
-                    <TutorialPanel messages={props.messages} threadId={props.activeThread.id} voice={props.activeThread.conversationMode === "voice"} busy={props.sendDisabled || props.historyLoading || !!props.historyError} onCreateThread={props.onCreateThread} />
+                    <TutorialPanel onAskDot={() => openTool("ask")} messages={props.messages} threadId={props.activeThread.id}
+                        voice={props.activeThread.conversationMode === "voice"}
+                        busy={props.sendDisabled || props.historyLoading || !!props.historyError} onCreateThread={props.onCreateThread} />
                 </div>
                 {props.activeThread.conversationMode === "voice" ? (
                     <VoiceComposer
@@ -366,92 +304,17 @@ export function ConversationWorkspace(props: Props) {
                         draftKey={`causerie:draft:v1:${props.activeThread.id}`}
                     />
                 )}
-            </section>
 
-            <section
-                className="cw-conversation"
-                aria-labelledby="conversation-title">
-                <header className="cw-conversation-header">
-                    <div
-                        ref={conversationHeaderContentRef}
-                        className="cw-header-content">
-                        <div className="cw-thread-heading">
-                            <h2 id="conversation-title">
-                                {props.activeThread.title}
-                            </h2>
-                        </div>
-
-                        <AskDotPanel
-                            key={`${props.userId}:${props.activeThread.id}:${props.context.language}`}
-                            threadId={props.activeThread.id}
-                            language={props.context.language}
-                            disabled={props.navigationDisabled}
-                        />
-
-                        <time dateTime={props.activeThread.createdAt}>
-                            {new Date(
-                                props.activeThread.createdAt,
-                            ).toLocaleDateString()}
-                        </time>
-
-                        {feedback.error && (
-                            <div role="alert">
-                                <p>
-                                    Could not update feedback indicators:{" "}
-                                    {feedback.error}
-                                </p>
-
-                                <button
-                                    type="button"
-                                    onClick={() => void feedback.refresh()}
-                                >
-                                    Retry
-                                </button>
-                            </div>
-                        )}
-                    </div>
-                </header>
-
-                {props.historyLoading ? (
-                    <div className="cw-history" role="status">
-                        Loading conversation…
-                    </div>
-                ) : props.historyError ? (
-                    <div className="cw-history">
-                        <p role="alert">{props.historyError}</p>
-
-                        <button
-                            type="button"
-                            onClick={props.onRetryHistory}
-                        >
-                            Retry loading
-                        </button>
-                    </div>
-                ) : (
-                    <MessageHistory
-                        threadId={props.activeThread.id}
-                        prompt={props.activeThread.prompt}
-                        messages={props.messages}
-                        selectedMessageId={props.selectedMessageId}
-                        onSelectMessage={selectMessage}
-                        feedbackBadges={feedback.badges}
-                        visible={
-                            !narrow || props.mobileView === "history"
-                        }
-                    />
-                )}
-
-                <FeedbackPanel
-                    threadId={props.activeThread.id}
-                    message={feedbackVisible ? feedbackMessage : null}
-                    visible={feedbackVisible}
-                    onRead={feedback.markRead}
-                />
-            </section>
-            <div
-                id="tutorial-discovery-host"
-                className="cw-tutorial-rail"
-            />
-        </main>
-    );
+            </div>
+        </section>
+        <aside id="workspace-learning-tools" className="cw-tools" hidden={!toolsVisible}
+            aria-label="Learning Tools" onKeyDown={toolsKeyDown}>
+            <LearningTools threadId={props.activeThread.id} language={props.context.language}
+                disabled={props.navigationDisabled} visible={toolsVisible} activeTool={activeTool}
+                onToolChange={setActiveTool} focusRequest={toolFocusRequest} feedbackMessage={feedbackMessage}
+                unreadFeedback={Object.values(feedback.badges).some(badge => badge.unread)} onRead={feedback.markRead}
+                onClose={narrow ? undefined : closeTools} />
+        </aside>
+        <div id="tutorial-discovery-host" className="cw-tutorial-rail" />
+    </main>;
 }

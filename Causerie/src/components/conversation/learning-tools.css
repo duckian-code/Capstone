@@ -1,0 +1,197 @@
+.cw .learning-tools {
+    display: grid;
+    grid-template-rows: auto auto minmax(0, 1fr);
+    gap: 0.85rem;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+    padding: 0.75rem;
+    border-top: 1px solid var(--cw-border);
+    background: var(--color-surface);
+}
+/* Shared profile/test visual language, scoped to the tools rail. */
+.learning-tools-heading {
+    box-sizing: border-box;
+    min-height: var(--cw-context-height, 100px);
+    margin: -0.75rem -0.75rem 0;
+    padding: 1rem;
+    border-bottom: 1px solid var(--color-border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+.cw .learning-tools-heading h2 { font-size: 1.05rem; color: var(--color-accent-primary); }
+.cw .learning-tools-heading > button {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0.25rem;
+    font-size: 1.4rem;
+    border-color: transparent;
+    background: transparent;
+}
+
+.learning-tools-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.25rem;
+    padding: 0.25rem;
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    background: var(--color-bg);
+    min-width: 0;
+}
+.cw .learning-tools-tabs > button {
+    position: relative;
+    min-width: 0;
+    height: 44px;
+    padding: 0.3rem;
+    border-color: transparent;
+    border-radius: 8px;
+    background: transparent;
+    font-size: 0.85rem;
+    line-height: 1.15;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+.cw .learning-tools-tabs > button[aria-selected="true"] {
+    border-color: var(--cw-accent);
+    box-shadow: none;
+    background: var(--color-surface-selected);
+    font-weight: 700;
+}
+.learning-tools-unread {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--cw-accent);
+}
+.learning-tool-panel {
+    min-width: 0;
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+    padding: 0.15rem 0.35rem 1rem 0.15rem;
+    font-size: 0.9rem;
+    line-height: 1.55;
+    overflow-wrap: anywhere;
+}
+.cw .learning-tools[hidden],
+.cw .learning-tool-panel[hidden],
+.cw .dictionary-direction-panel[hidden] { display: none; }
+.cw .learning-tool-panel .cw-feedback {
+    padding: 0;
+    border: 0;
+    overflow: visible;
+    background: transparent;
+}
+.learning-tool-panel > .cw-muted { margin-bottom: 0.65rem; }
+.dictionary-tool, .dictionary-tool form, .dictionary-result,
+.english-dictionary-lookup { display: grid; gap: 0.85rem; }
+.dictionary-tool label { display: grid; gap: 0.35rem; }
+.dictionary-tool select, .dictionary-tool input, .learning-tools textarea {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    padding: 0.65rem 0.75rem;
+    border: 1px solid var(--cw-border);
+    border-radius: 8px;
+    background: var(--color-bg);
+    color: var(--cw-text);
+    font: inherit;
+}
+.dictionary-search-row, .learning-tools .english-dictionary-search {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.4rem;
+}
+.dictionary-tool h3, .dictionary-tool h4 { margin: 0.5rem 0; }
+.dictionary-tool li + li { margin-top: 0.65rem; }
+.dictionary-tool .dictionary-meaning { padding: 0.65rem 0; }
+.dictionary-tool .dictionary-meaning + .dictionary-meaning,
+.dictionary-tool .dictionary-source { border-top: 1px solid var(--cw-border); }
+.dictionary-tool .dictionary-meaning blockquote {
+    margin: 0.5rem 0;
+    padding-left: 0.65rem;
+    border-left: 2px solid var(--cw-accent);
+    white-space: pre-wrap;
+}
+.dictionary-tool footer { display: grid; justify-items: start; gap: 0.5rem; padding-top: 0.65rem; }
+
+.cw .learning-tools button { transition: background-color 120ms ease, border-color 120ms ease; }
+.cw .learning-tools button:hover:not(:disabled) { background: var(--color-hover); border-color: var(--color-accent-primary); }
+.cw .learning-tools button[type="submit"] {
+    min-height: 44px;
+    background: var(--color-accent-primary);
+    border-color: var(--color-accent-primary);
+    color: var(--color-accent-primary-text);
+    font-weight: 700;
+}
+.cw .learning-tools button[type="submit"]:hover:not(:disabled) { background: var(--color-accent-warm); border-color: var(--color-accent-warm); }
+.cw .learning-tools button:disabled { background: var(--color-disabled-bg); color: var(--color-disabled-text); border-color: var(--color-border); opacity: 1; }
+.cw .learning-tools :is(input, select, textarea, button):focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.learning-tools .cw-muted { font-size: 0.85rem; line-height: 1.5; }
+.learning-tools :is(label, h3, h4) { font-weight: 600; }
+.cw .learning-tools :is(h3, h4) { font-size: 0.95rem; color: var(--color-accent-warm); }
+.learning-tools :is(.cw-ask-dot-body form, .dictionary-direction-panel > form, .english-dictionary-lookup > form) {
+    padding: 0.85rem;
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    background: var(--color-surface-raised);
+}
+.learning-tools .cw-ask-dot-body { gap: 1rem; }
+.learning-tools .cw-ask-dot-body textarea { min-height: 8rem; max-height: 16rem; }
+.learning-tools .cw-ask-dot-actions { gap: 0.5rem; flex-wrap: wrap; }
+.cw .learning-tools .cw-ask-dot-answer,
+.cw .learning-tools .dictionary-result {
+    margin-top: 0.85rem;
+    padding: 1rem;
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    background: var(--color-surface-raised);
+}
+.cw .learning-tools .cw-feedback { display: grid; gap: 0.65rem; }
+.cw .learning-tools .cw-feedback h2 { font-size: 1rem; margin: 0; }
+.cw .learning-tools .cw-feedback blockquote {
+    margin: 0 0 1rem;
+    padding: 0.75rem;
+    border-radius: 0 8px 8px 0;
+    background: var(--color-surface-raised);
+    font-size: 0.85rem;
+}
+.cw .learning-tools .cw-feedback > div > .cw-muted {
+    padding: 1rem;
+    border: 1px dashed var(--color-border);
+    border-radius: 12px;
+    text-align: center;
+}
+.learning-tools ol { padding-inline-start: 1.35rem; margin-block: 0.75rem; }
+.learning-tools .cw-feedback li { margin-bottom: 1rem; }
+.learning-tools .dictionary-search-row,
+.learning-tools .english-dictionary-search { display: flex; flex-wrap: wrap; }
+.learning-tools .dictionary-search-row input,
+.learning-tools .english-dictionary-search input { flex: 1 1 110px; width: 0; }
+.learning-tools .dictionary-search-row button,
+.learning-tools .english-dictionary-search button { flex: 0 0 auto; }
+.learning-tools footer { font-size: 0.8rem; color: var(--color-text-secondary); }
+@media (max-width: 700px) { .learning-tools-heading { min-height: auto; } }
+@media (prefers-reduced-motion: reduce) { .cw .learning-tools button { transition: none; } }
+
+.dictionary-direction-switch {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 44px minmax(0, 1fr);
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 0.5rem;
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    background: var(--color-surface-raised);
+}
+.dictionary-language { display: grid; gap: 0.25rem; min-width: 0; text-align: center; overflow-wrap: anywhere; }
+.dictionary-language small { color: var(--color-text-secondary); font-size: 0.75rem; }
+.dictionary-language strong { font-size: 0.85rem; line-height: 1.35; }
+.cw .learning-tools .dictionary-swap { width: 44px; height: 44px; padding: 0; font-size: 1.5rem; color: var(--color-accent-primary); }

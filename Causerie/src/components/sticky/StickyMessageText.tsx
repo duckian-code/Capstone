@@ -402,12 +402,12 @@ export function StickyMessageText({ text, messageId }: Props) {
                         <button
                             type="button"
                             className="dictionary-selection-button"
-                            aria-label={`Translate ${dictionaryWord}`}
+                            aria-label={`Look up ${dictionaryWord} in the dictionary`}
                             onMouseDown={(event) => {
                                 event.preventDefault();
                             }}
                             onClick={() => {
-                                // Return focus to the message after closing the dialog.
+                                // Keep stable focus until Learning Tools receives the request.
                                 textRef.current?.focus({ preventScroll: true });
                                 openWord(dictionaryWord);
 
@@ -417,7 +417,7 @@ export function StickyMessageText({ text, messageId }: Props) {
                                 setAnchor(null);
                             }}
                         >
-                            Translate
+                            Dictionary
                         </button>
                     )}
 

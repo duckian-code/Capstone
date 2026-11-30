@@ -75,10 +75,7 @@ export function AskDotPanel({ threadId, language, disabled = false }: Props) {
     }
 
     return (
-        <details className="cw-ask-dot">
-            <summary>
-                Ask Dot for help
-            </summary>
+        <section aria-label="Ask Dot">
 
             <div className="cw-ask-dot-body">
                 <p id={helpId} className="cw-muted">
@@ -127,6 +124,6 @@ export function AskDotPanel({ threadId, language, disabled = false }: Props) {
                     )}
                 </div>
             </div>
-        </details>
+        </section>
     );
 }

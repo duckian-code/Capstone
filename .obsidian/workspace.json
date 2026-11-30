@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "Documentation/ONBOARDING OVERHAUL PLANNING.md",
+                "file": "Documentation/FINAL PRESENTATION GUIDE.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "ONBOARDING OVERHAUL PLANNING"
+              "title": "FINAL PRESENTATION GUIDE"
             }
           }
         ]
@@ -80,8 +80,7 @@
       }
     ],
     "direction": "horizontal",
-    "width": 200,
-    "collapsed": true
+    "width": 200
   },
   "right": {
     "id": "4361f68798d9ad95",
@@ -188,6 +187,9 @@
   },
   "active": "f33f2a99dccfd070",
   "lastOpenFiles": [
+    "Causerie/dist/index.html",
+    "Causerie/src/components/conversation/workspace-layout.css",
+    "Documentation/ONBOARDING OVERHAUL PLANNING.md",
     "Causerie/src/components/onboarding/tutorial.css~",
     "Causerie/src/components/onboarding/TutorialPanel.tsx~",
     "Causerie/src/components/conversation/ConversationWorkspace.tsx~",
@@ -197,9 +199,6 @@
     "Causerie/src/components/onboarding/FeedbackTutorialCue.tsx",
     "Causerie/src/components/conversation/FeedbackTutorialCue.tsx",
     "Causerie/src/components/conversation/MessageHistory.tsx~",
-    "Causerie/src/services/tutorial.ts~",
-    "Causerie/src/services/tutorial-model.ts~",
-    "Documentation/ONBOARDING OVERHAUL PLANNING.md",
     "Documentation/french-proficiency-source-guide.md",
     "Documentation/CEFR TESTING PLANNING.md",
     "Documentation/FINAL PRESENTATION GUIDE.md",
