@@ -1036,21 +1036,6 @@ button:disabled,
     overflow-wrap: anywhere;
 }
 
-.cw-thread-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem;
-}
-
-.cw-thread-actions button {
-    padding: 0.4rem 0.65rem;
-    font-size: 0.85rem;
-    border: 1px solid var(--color-border);
-    border-radius: 8px;
-    background: var(--color-surface-raised);
-    color: var(--color-text-primary);
-}
-
 .cw-thread-dialog button.thread-action-delete {
     border-color: var(--color-accent-primary);
     background: var(--color-surface-raised);
@@ -1481,12 +1466,10 @@ button:disabled,
         flex: 0 0 auto;
     }
 
-    .cw-thread-actions,
     .cw-composer-footer {
         flex-wrap: wrap;
     }
 
-    .cw-thread-actions button,
     .cw-composer-footer button {
         flex-shrink: 0;
         min-height: 44px;

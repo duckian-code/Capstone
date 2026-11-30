@@ -111,6 +111,8 @@ function ConversationSession({ userId, context }: Props) {
                         disabled={conversation.creatingThread}
                         onSelect={selectThread}
                         onCreate={openCreation}
+                        onRename={conversation.renameThread}
+                        onDelete={conversation.deleteThread}
                     />
                 </main>
 

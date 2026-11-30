@@ -18,7 +18,6 @@ import { MascotStage } from "../mascot/MascotStage";
 import { MessageComposer } from "./MessageComposer";
 import { MessageHistory } from "./MessageHistory";
 import { FeedbackPanel } from "./FeedbackPanel";
-import { ThreadActions } from "./ThreadActions";
 
 import "./conversation.css";
 import { VoiceComposer } from "./VoiceComposer";
@@ -295,6 +294,8 @@ export function ConversationWorkspace(props: Props) {
                 disabled={props.navigationDisabled}
                 onSelect={props.onSelectThread}
                 onCreate={props.onCreateThread}
+                onRename={props.onRenameThread}
+                onDelete={props.onDeleteThread}
             />
 
             <section className="cw-practice" aria-label="Practice area">
@@ -373,20 +374,11 @@ export function ConversationWorkspace(props: Props) {
                 <header className="cw-conversation-header">
                     <div
                         ref={conversationHeaderContentRef}
-                        className="cw-header-content"
-                    >
+                        className="cw-header-content">
                         <div className="cw-thread-heading">
                             <h2 id="conversation-title">
                                 {props.activeThread.title}
                             </h2>
-
-                            <ThreadActions
-                                key={props.activeThread.id}
-                                thread={props.activeThread}
-                                disabled={props.navigationDisabled}
-                                onRename={props.onRenameThread}
-                                onDelete={props.onDeleteThread}
-                            />
                         </div>
 
                         <AskDotPanel

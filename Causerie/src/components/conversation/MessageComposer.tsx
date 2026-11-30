@@ -327,24 +327,42 @@ export function MessageComposer({ userId, threadId, language, disabled, canCance
                 />
             </div>
 
-            <SpellingTextarea
-                textareaRef={textareaRef}
-                id={id}
-                value={draft}
-                describedBy={`${id}-help ${id}-count ${id}-spelling`}
-                onChange={(text) => {
-                    setLanguageError(null);
-                    spelling.change(text);
-                }}
-                onKeyDown={handleKeyDown}
-                readOnly={busy || spelling.saving || checkingLanguage}
-                saving={spelling.saving}
-                maxLength={MAX_LENGTH}
-                issues={spelling.issues}
-                onReplace={spelling.replace}
-                onAdd={spelling.add}
-                onSelect={rememberSelection}
-            />
+            <div className="cw-composer-input-row">
+                <SpellingTextarea
+                    textareaRef={textareaRef}
+                    id={id}
+                    value={draft}
+                    describedBy={`${id}-help ${id}-count ${id}-spelling`}
+                    onChange={(text) => {
+                        setLanguageError(null);
+                        spelling.change(text);
+                    }}
+                    onKeyDown={handleKeyDown}
+                    readOnly={busy || spelling.saving || checkingLanguage}
+                    saving={spelling.saving}
+                    maxLength={MAX_LENGTH}
+                    issues={spelling.issues}
+                    onReplace={spelling.replace}
+                    onAdd={spelling.add}
+                    onSelect={rememberSelection}
+                />
+
+                <button
+                    type="button"
+                    className="cw-spelling-check"
+                    disabled={
+                        disabled ||
+                        busy ||
+                        checkingLanguage ||
+                        spelling.saving ||
+                        spelling.checking ||
+                        !draft.trim()
+                    }
+                    onClick={() => void spelling.check()}
+                >
+                    {spelling.checking ? "Checking…" : "Check spelling"}
+                </button>
+            </div>
             <p id={`${id}-spelling`} className="spelling-status" role="status">{spelling.status}</p>
             {spelling.error && <p className="spelling-error" role="alert">{spelling.error}</p>}
 

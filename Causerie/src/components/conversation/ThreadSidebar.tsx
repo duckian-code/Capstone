@@ -1,5 +1,6 @@
 import type { ConversationSummary } from "../../data/models/conversation-types.ts";
 import { AccountPanel } from "../settings/SettingsMenus.tsx";
+import { ThreadActions } from "./ThreadActions";
 
 interface Props {
     threads: ConversationSummary[];
@@ -7,9 +8,19 @@ interface Props {
     disabled?: boolean;
     onSelect: ( id: string ) => void;
     onCreate: () => void;
+    onRename: (id: string, title: string) => Promise<void>;
+    onDelete: (id: string) => Promise<void>;
 }
 
-export function ThreadSidebar({threads, activeThreadId, disabled = false, onSelect, onCreate}: Props) {
+export function ThreadSidebar({
+                                  threads,
+                                  activeThreadId,
+                                  disabled = false,
+                                  onSelect,
+                                  onCreate,
+                                  onRename,
+                                  onDelete,
+                              }: Props) {
     return (
         <aside className="cw-sidebar">
             <header className="cw-brand-header">
@@ -20,9 +31,9 @@ export function ThreadSidebar({threads, activeThreadId, disabled = false, onSele
                 <button
                     type="button"
                     className="cw-new-thread"
+                    data-thread-action-focus
                     disabled={disabled}
-                    onClick={onCreate}
-                >
+                    onClick={onCreate}>
                     + New thread
                 </button>
 
@@ -34,19 +45,14 @@ export function ThreadSidebar({threads, activeThreadId, disabled = false, onSele
                     <ul className="cw-thread-list">
                         {threads.map((thread) => (
                             <li key={thread.id}>
-                                <button
-                                    type="button"
-                                    className="cw-thread"
-                                    aria-current={
-                                        thread.id === activeThreadId
-                                            ? "page"
-                                            : undefined
-                                    }
+                                <ThreadActions
+                                    thread={thread}
+                                    active={thread.id === activeThreadId}
                                     disabled={disabled}
-                                    onClick={() => onSelect(thread.id)}
-                                >
-                                    {thread.title}
-                                </button>
+                                    onSelect={onSelect}
+                                    onRename={onRename}
+                                    onDelete={onDelete}
+                                />
                             </li>
                         ))}
                     </ul>
