@@ -113,7 +113,34 @@
 .cw-redux[data-tools-docked="true"] > .cw-tools { grid-column: 3; grid-row: 1; }
 .cw-redux .cw-tools > .learning-tools { height: 100%; border-top: 0; }
 .cw-redux > .cw-tools[hidden] { display: none; }
-.cw.cw-redux > .cw-tutorial-rail:has(.tutorial-discovery) { grid-column: auto; grid-row: auto; top: 7rem; right: 0.65rem; }
+/* Use the free space above Dot instead of floating over Learning Tools. */
+@media (min-width: 701px) {
+    .cw.cw-redux .cw-partner:has(.tutorial-discovery) {
+        display: flex;
+        flex-direction: column;
+        flex-basis: clamp(200px, 20vw, 260px);
+    }
+    .cw-partner > .cw-tutorial-rail { display: none; }
+    .cw-partner > .cw-tutorial-rail:has(.tutorial-discovery) {
+        display: block;
+        flex: 0 1 auto;
+        min-height: 0;
+        max-height: 60%;
+        margin: 0.75rem 0.5rem 0;
+        overflow: auto;
+        overscroll-behavior: contain;
+        border-radius: 12px;
+    }
+    .cw.cw-redux .cw-partner:has(.tutorial-discovery) > .cw-stage {
+        flex: 1;
+        height: auto;
+        min-height: 0;
+    }
+    .cw-partner .tutorial-discovery li {
+        grid-template-columns: minmax(0, 1fr) auto;
+    }
+    .cw-partner .tutorial-discovery li > div { grid-column: 1 / -1; }
+}
 @media (min-width: 701px) and (max-width: 1000px) {
     .cw-redux .cw-sidebar-body, .cw-redux .cw-account-footer { padding: 0.65rem; }
     .cw-redux .cw-brand-header { padding: 0.65rem; }

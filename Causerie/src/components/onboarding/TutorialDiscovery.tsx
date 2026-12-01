@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useNarrowLayout } from "../../hooks/useNarrowLayout";
 import { createPortal } from "react-dom";
 import type { Lesson } from "../../services/tutorial-model";
 
@@ -46,11 +47,12 @@ export function TutorialDiscovery({
                                       replaying,
                                       onExitReplay,
                                   }: Props) {
+    const narrow = useNarrowLayout();
     const [host, setHost] = useState<HTMLElement | null>(null);
 
     useEffect(() => {
         setHost(document.getElementById("tutorial-discovery-host"));
-    }, []);
+    }, [narrow]);
 
     if (!host) return null;
 

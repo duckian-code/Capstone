@@ -43,10 +43,11 @@ export function TutorialLayer({ children }: { children: ReactNode }) {
 }
 
 type Box = { x: number; y: number; width: number; height: number };
-export function TutorialSpotlight({ selector, instruction, onSkip, onReveal, extraSelector }: {
-    selector: string; extraSelector?: string; instruction: string; onSkip: () => void; onReveal: () => void;
+export function TutorialSpotlight({ selector, instruction, onSkip, onReveal, extraSelector, noteEditorInstruction }: {
+    selector: string; extraSelector?: string; noteEditorInstruction?: string; instruction: string; onSkip: () => void; onReveal: () => void;
 }) {
     const mask = useId().replace(/:/g, '');
+    const [editingNote, setEditingNote] = useState(false);
     const [boxes, setBoxes] = useState<Box[]>([]);
     const [tip, setTip] = useState({ left: 12, top: 12 });
     const card = useRef<HTMLElement>(null);
@@ -60,6 +61,7 @@ export function TutorialSpotlight({ selector, instruction, onSkip, onReveal, ext
         const measure = () => {
             const dialogs = [...document.querySelectorAll<HTMLDialogElement>('dialog[open]')];
             const dialog = dialogs[dialogs.length - 1];
+            setEditingNote(dialog?.matches('.sticky-editor') ?? false);
             const target = dialog ?? document.querySelector<HTMLElement>(selector);
             if (target && target !== firstTarget) {
                 if (firstTarget) resize.unobserve(firstTarget);
@@ -114,7 +116,7 @@ export function TutorialSpotlight({ selector, instruction, onSkip, onReveal, ext
             {boxes.map((box, i) => <rect key={i} {...box} rx="12" fill="none" mask={`url(#${mask}-edge-${i})`} className="tutorial-highlight-ring" />)}
         </svg>}
         <aside ref={card} className="tutorial-coach tutorial-spotlight-tip" style={tip} aria-label="Feature instruction">
-            <strong role="status">{instruction}</strong>
+            <strong role="status">{editingNote && noteEditorInstruction ? noteEditorInstruction : instruction}</strong>
             <div className="tutorial-coach-actions">
                 {!boxes.length && <button type="button" onClick={onReveal}>Show feature</button>}
                 <button type="button" onClick={onSkip}>Skip</button>

@@ -80,6 +80,7 @@ export function TutorialPanel({ messages, threadId, voice, busy, onCreateThread,
                 </div>
             </aside>}
             {!isDiscovery && due && state.phase === 'practice' && <TutorialSpotlight key={`${threadId}:${current}`}
+                noteEditorInstruction={current === "sticky" ? "Click anywhere outside the note or the × to save your note" : undefined}
                 selector={selector} extraSelector={current === "translation" ? ".learning-tool-panel:not([hidden]) .dictionary-result" : undefined} instruction={COPY[current]} onSkip={() => store.skip(current)} onReveal={() => explore(current)} />}
             <nav className="tutorial-progress" aria-label="Onboarding progress">
                 <span role="status"><strong>{remaining}</strong> {remaining === 1 ? 'step' : 'steps'} left</span>

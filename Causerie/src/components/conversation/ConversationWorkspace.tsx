@@ -254,6 +254,7 @@ export function ConversationWorkspace(props: Props) {
             <div className="cw-conversation-body">
 
                 <div className="cw-partner">
+                    {!narrow && <div id="tutorial-discovery-host" className="cw-tutorial-rail" />}
                     <MascotStage threadId={props.activeThread.id} status={props.status}
                         message={latestAssistantMessage} historyUnavailable={!available}
                         languageCode={threadLanguageOption?.code} compact={!narrow}>
@@ -317,6 +318,6 @@ export function ConversationWorkspace(props: Props) {
                 unreadFeedback={Object.values(feedback.badges).some(badge => badge.unread)} onRead={feedback.markRead}
                 />
         </aside>
-        <div id="tutorial-discovery-host" className="cw-tutorial-rail" />
+        {narrow && <div id="tutorial-discovery-host" className="cw-tutorial-rail" />}
     </main>;
 }
