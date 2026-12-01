@@ -46,6 +46,7 @@ pub struct Thread {
     pub archived_at: Option<String>,
     pub conversation_mode: String,
     pub live_conversation: i64,
+    pub language: Option<String>,
 }
 
 #[derive(Serialize, FromRow)]
@@ -389,8 +390,13 @@ pub async fn create_thread(
     topic: Option<String>,
     voice: Option<bool>,
     live: Option<bool>,
+    language: Option<String>,
 ) -> Result<Thread, CommandError> {
     let pool = database::pool(databases.inner()).await?;
+    let default_language: String = sqlx::query_scalar("SELECT COALESCE(NULLIF(TRIM(target_language), ''), 'French') FROM users WHERE id = ?")
+        .bind(&user_id).fetch_one(&pool).await.map_err(db_error)?;
+    let language = language.filter(|value| !value.trim().is_empty()).unwrap_or(default_language);
+    crate::languages::profile(&language)?;
     let voice = voice.unwrap_or(false);
     let live = voice && live.unwrap_or(false);
 
@@ -398,13 +404,13 @@ pub async fn create_thread(
         "INSERT INTO threads (
             id, user_id, title, topic,
             created_at, updated_at, archived_at,
-            conversation_mode, live_conversation
+            conversation_mode, live_conversation, language
          )
          VALUES (
             lower(hex(randomblob(16))), ?, ?, ?,
             strftime('%Y-%m-%dT%H:%M:%fZ', 'now'),
             strftime('%Y-%m-%dT%H:%M:%fZ', 'now'),
-            NULL, ?, ?
+            NULL, ?, ?, ?
          )
          RETURNING *",
     )
@@ -413,6 +419,7 @@ pub async fn create_thread(
         .bind(topic)
         .bind(if voice { "voice" } else { "text" })
         .bind(live)
+        .bind(language)
         .fetch_one(&pool)
         .await
         .map_err(db_error)
@@ -942,9 +949,9 @@ pub async fn complete_onboarding(databases: State<'_, DbInstances>, user_id: Str
 
     sqlx::query(
         "INSERT INTO threads (
-            id, user_id, title, topic, created_at, updated_at
+            id, user_id, title, topic, created_at, updated_at, language
          )
-         VALUES (?, ?, ?, ?, ?, ?)",
+         VALUES (?, ?, ?, ?, ?, ?, ?)",
     )
         .bind(&thread_id)
         .bind(&user_id)
@@ -952,6 +959,7 @@ pub async fn complete_onboarding(databases: State<'_, DbInstances>, user_id: Str
         .bind(topic)
         .bind(&timestamp)
         .bind(&timestamp)
+        .bind(&language)
         .execute(&mut *transaction)
         .await
         .map_err(db_error)?;

@@ -21,6 +21,7 @@ export interface ConversationSummary {
     // Optional for existing demo fixtures. Persisted threads supply both
     conversationMode?: "text" | "voice";
     liveConversation?: boolean;
+    language?: string | null;
 }
 
 export interface LearningContext {

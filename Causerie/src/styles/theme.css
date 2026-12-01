@@ -365,6 +365,7 @@ button:active:not(:disabled) {
 .settings-fields input,
 .settings-fields select,
 .cw-thread-dialog input,
+.cw-thread-dialog select,
 .cw-thread-dialog textarea,
 .onboarding input,
 .onboarding select,

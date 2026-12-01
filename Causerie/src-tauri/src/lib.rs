@@ -110,7 +110,7 @@ pub fn run() {
         description: "onboarding_progress",
         sql: include_str!("../migrations/0018_onboarding.sql"),
         kind: MigrationKind::Up,
-    }];
+    }, Migration { version: 19, description: "thread_language", sql: include_str!("../migrations/0019_thread_language.sql"), kind: MigrationKind::Up }];
 
     tauri::Builder::default()
         .manage(learning::assessment::AssessmentState::default())

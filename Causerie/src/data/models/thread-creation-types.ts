@@ -5,6 +5,7 @@ export interface ThreadTopic {
 }
 
 export interface VoiceThreadOptions {
+    language?: string;
     voice?: boolean;
     live?: boolean;
 }

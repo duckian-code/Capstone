@@ -82,6 +82,7 @@ pub async fn create_generated_thread(
     request_id: String,
     voice: Option<bool>,
     live: Option<bool>,
+    language: Option<String>,
 ) -> Result<Thread, CommandError> {
     let voice = voice.unwrap_or(false);
     let live = voice && live.unwrap_or(false);
@@ -102,7 +103,7 @@ pub async fn create_generated_thread(
     let _guard = CREATION_LOCK.lock().await;
     let pool = database::pool(databases.inner()).await?;
 
-    let language: Option<String> = sqlx::query_scalar(
+    let default_language: Option<String> = sqlx::query_scalar(
         "SELECT NULLIF(TRIM(u.target_language), '')
          FROM users u
          JOIN app_state s ON s.id = 1 AND s.active_user_id = u.id
@@ -114,9 +115,12 @@ pub async fn create_generated_thread(
         .map_err(database::error)?
         .flatten();
 
-    let language = language.ok_or_else(|| {
+    let default_language = default_language.ok_or_else(|| {
         CommandError::app("Choose a target language for the active profile first.")
     })?;
+
+    let language = language.filter(|value| !value.trim().is_empty()).unwrap_or_else(|| default_language.clone());
+    crate::languages::profile(&language)?;
 
     let thread_id = format!("starter-{request_id}");
 
@@ -132,6 +136,7 @@ pub async fn create_generated_thread(
         if thread.user_id != user_id
             || thread.title != title
             || thread.topic.as_deref() != Some(brief)
+            || thread.language.as_deref() != Some(language.as_str())
             || thread.archived_at.is_some()
             || thread.conversation_mode != conversation_mode
             || thread.live_conversation != i64::from(live)
@@ -215,12 +220,12 @@ pub async fn create_generated_thread(
         "INSERT INTO threads (
                 id, user_id, title, topic,
                 created_at, updated_at, archived_at,
-                conversation_mode, live_conversation
+                conversation_mode, live_conversation, language
             )
             SELECT ?, u.id, ?, ?,
                 strftime('%Y-%m-%dT%H:%M:%fZ', 'now'),
                 strftime('%Y-%m-%dT%H:%M:%fZ', 'now'),
-                NULL, ?, ?
+                NULL, ?, ?, ?
             FROM users u
             JOIN app_state s ON s.id = 1 AND s.active_user_id = u.id
             WHERE u.id = ? AND TRIM(u.target_language) = ?
@@ -231,8 +236,9 @@ pub async fn create_generated_thread(
         .bind(brief)
         .bind(conversation_mode)
         .bind(live)
-        .bind(&user_id)
         .bind(&language)
+        .bind(&user_id)
+        .bind(&default_language)
         .fetch_optional(&mut *transaction)
         .await
         .map_err(database::error)?

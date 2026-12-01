@@ -1,6 +1,6 @@
 import { parseCommandError } from './command-error';
 import { callBackend } from '../data/dao/base';
-import { exchange, initialProgress, LESSONS, parseProgress, settle, type Lesson, type TutorialProgress } from './tutorial-model';
+import { beginPractice, navigate, exchange, initialProgress, LESSONS, parseProgress, settle, type Lesson, type TutorialProgress } from './tutorial-model';
 
 let owner = '';
 let normal: TutorialProgress | null = null;
@@ -45,6 +45,9 @@ export const tutorial = {
         normal = raw ? parseProgress(raw) : initialProgress(true);
         error = null; notify();
     },
+    beginPractice() { update(beginPractice); },
+    navigate(direction: -1 | 1) { update(state => navigate(state, direction)); },
+    reveal() { update(state => ({ ...state, phase: 'intro' })); },
     retrySave() { persist(); },
     skip(id: Lesson) { update(state => settle(state, id, 'skipped')); },
     skipAll() { update(state => LESSONS.reduce((s, id) => settle(s, id, 'skipped'), state)); },
@@ -83,7 +86,7 @@ export const tutorial = {
     startReplay(id?: Lesson) {
         generation++;
         replay = initialProgress();
-        if (id) { replay.steps = Object.fromEntries(LESSONS.map(key => [key, key === id ? 'pending' : 'skipped'])) as TutorialProgress['steps']; replay.exchanges = 2; }
+        if (id) { replay.cursor = id; replay.steps = Object.fromEntries(LESSONS.map(key => [key, key === id ? 'pending' : 'skipped'])) as TutorialProgress['steps']; replay.exchanges = 2; }
         notify();
     },
     endReplay() { replay = null; generation++; notify(); },

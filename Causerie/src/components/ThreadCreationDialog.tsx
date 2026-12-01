@@ -1,3 +1,4 @@
+import { LANGUAGE_OPTIONS } from "../data/models/onboarding-types";
 import { tutorialAction } from "../services/tutorial";
 import { useEffect, useRef, useState } from "react";
 import { dal } from "../data/dal";
@@ -8,6 +9,7 @@ import type {
 import { parseCommandError } from "../services/command-error";
 
 interface Props {
+    targetLanguage: string;
     creating: boolean;
     error: string | null;
     onCreate: (input: ThreadCreationInput) => Promise<boolean>;
@@ -31,12 +33,13 @@ function shuffleTopics(topics: ThreadTopic[], previousId?: number): ThreadTopic[
     return shuffled;
 }
 
-export function ThreadCreationDialog({creating, error, onCreate, onClearError, onClose,}: Props) {
+export function ThreadCreationDialog({targetLanguage, creating, error, onCreate, onClearError, onClose,}: Props) {
     const dialogRef = useRef<HTMLDialogElement>(null);
     const submittingRef = useRef(false);
     const requestId = useRef(crypto.randomUUID());
 
     const [mode, setMode] = useState<"custom" | "generated">("custom");
+    const [language, setLanguage] = useState("");
     const [title, setTitle] = useState("");
     const [prompt, setPrompt] = useState("");
 
@@ -165,6 +168,7 @@ export function ThreadCreationDialog({creating, error, onCreate, onClearError, o
 
                     input = {
                         ...input,
+                        language: language || targetLanguage,
                         voice,
                         live: voice && live,
                     };
@@ -180,6 +184,12 @@ export function ThreadCreationDialog({creating, error, onCreate, onClearError, o
                     }
                 }}>
                 <h2 id="thread-creation-title">Create a thread</h2>
+                <label htmlFor="thread-language">Conversation language</label>
+                <select id="thread-language" value={language} disabled={creating}
+                    onChange={event => { setLanguage(event.target.value); requestId.current = crypto.randomUUID(); onClearError(); }}>
+                    <option value="">Target language — {targetLanguage}</option>
+                    {LANGUAGE_OPTIONS.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
+                </select>
 
                 <p id="thread-creation-description">
                     Start with your own idea or discover a topic together.
@@ -323,8 +333,8 @@ export function ThreadCreationDialog({creating, error, onCreate, onClearError, o
 
                                 <p className="thread-creation-help">
                                     Explore {topics.length} topics. Dot will open
-                                    with a fresh scenario in your learning
-                                    language when you create the thread.
+                                    with a fresh scenario in your selected
+                                    conversation language when you create the thread.
                                 </p>
                             </>
                         )}

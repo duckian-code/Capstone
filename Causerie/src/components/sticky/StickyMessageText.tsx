@@ -214,8 +214,7 @@ export function StickyMessageText({ text, messageId }: Props) {
         selectedText &&
         anchor &&
         anchor.bottom > 0 &&
-        anchor.top < window.innerHeight &&
-        ((!loading && !error) || dictionaryWord || hintSelection),
+        anchor.top < window.innerHeight,
     );
 
     useLayoutEffect(() => {
@@ -377,68 +376,70 @@ export function StickyMessageText({ text, messageId }: Props) {
                         left: position.left,
                         top: position.top,
                     }}>
-                    {!loading && !error && (
-                        <button
-                            type="button"
-                            onMouseDown={(event) => {
-                                // keep the selection until the click is handled
-                                event.preventDefault();
-                            }}
-                            onClick={() => {
-                                textRef.current?.focus({ preventScroll: true });
-                                openText(selectedText);
+                    <button
+                        type="button"
+                        disabled={loading || !!error}
+                        title={loading ? "Notes are loading" : error ? "Notes are unavailable" : undefined}
+                        onMouseDown={(event) => {
+                            // keep the selection until the click is handled
+                            event.preventDefault();
+                        }}
+                        onClick={() => {
+                            textRef.current?.focus({ preventScroll: true });
+                            openText(selectedText);
 
-                                window.getSelection()?.removeAllRanges();
-                                setSelectedText("");
-                                setDictionaryWord(null);
-                                setAnchor(null);
-                            }}
-                        >
-                            {existing ? "Edit sticky" : "Create sticky"}
-                        </button>
-                    )}
+                            window.getSelection()?.removeAllRanges();
+                            setSelectedText("");
+                            setDictionaryWord(null);
+                            setAnchor(null);
+                        }}
+                    >
+                        {existing ? "Edit sticky" : "Create sticky"}
+                    </button>
 
-                    {dictionaryWord && (
-                        <button
-                            type="button"
-                            className="dictionary-selection-button"
-                            aria-label={`Look up ${dictionaryWord} in the dictionary`}
-                            onMouseDown={(event) => {
-                                event.preventDefault();
-                            }}
-                            onClick={() => {
-                                // Keep stable focus until Learning Tools receives the request.
-                                textRef.current?.focus({ preventScroll: true });
-                                openWord(dictionaryWord);
+                    <button
+                        type="button"
+                        className="dictionary-selection-button"
+                        disabled={!dictionaryWord}
+                        title={!dictionaryWord ? "Highlight one word to look it up" : undefined}
+                        aria-label={dictionaryWord ? `Look up ${dictionaryWord} in the dictionary` : "Dictionary — highlight one word"}
+                        onMouseDown={(event) => {
+                            event.preventDefault();
+                        }}
+                        onClick={() => {
+                            // Keep stable focus until Learning Tools receives the request.
+                            textRef.current?.focus({ preventScroll: true });
+                            if (!dictionaryWord) return;
+                            openWord(dictionaryWord);
 
-                                window.getSelection()?.removeAllRanges();
-                                setSelectedText("");
-                                setDictionaryWord(null);
-                                setAnchor(null);
-                            }}
-                        >
-                            Dictionary
-                        </button>
-                    )}
+                            window.getSelection()?.removeAllRanges();
+                            setSelectedText("");
+                            setDictionaryWord(null);
+                            setAnchor(null);
+                        }}
+                    >
+                        Dictionary
+                    </button>
 
-                    {hintSelection && (
-                        <button
-                            type="button"
-                            onMouseDown={(event) => event.preventDefault()}
-                            onClick={() => {
-                                textRef.current?.focus({ preventScroll: true });
-                                openRequest(hintSelection);
+                    <button
+                        type="button"
+                        disabled={!hintSelection}
+                        title={!hintSelection ? "Highlight multiple words to request a hint" : undefined}
+                        onMouseDown={(event) => event.preventDefault()}
+                        onClick={() => {
+                            if (!hintSelection) return;
+                            textRef.current?.focus({ preventScroll: true });
+                            openRequest(hintSelection);
 
-                                window.getSelection()?.removeAllRanges();
-                                setSelectedText("");
-                                setDictionaryWord(null);
-                                setHintSelection(null);
-                                setAnchor(null);
-                            }}
-                        >
-                            Get hint
-                        </button>
-                    )}
+                            window.getSelection()?.removeAllRanges();
+                            setSelectedText("");
+                            setDictionaryWord(null);
+                            setHintSelection(null);
+                            setAnchor(null);
+                        }}
+                    >
+                        Get hint
+                    </button>
                 </div>,
                 document.body,
             )}

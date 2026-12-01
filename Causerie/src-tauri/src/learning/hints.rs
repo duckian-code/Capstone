@@ -119,7 +119,7 @@ pub async fn request_message_hint(app: AppHandle, dbs: State<'_, DbInstances>, r
 
     let row = sqlx::query_as::<_, (String, String, String, String)>(
         "SELECT t.user_id, m.content,
-                COALESCE(NULLIF(TRIM(u.target_language), ''), 'French'),
+                COALESCE(NULLIF(TRIM(t.language), ''), NULLIF(TRIM(u.target_language), ''), 'French'),
                 COALESCE(NULLIF(TRIM(u.native_language), ''), 'English')
          FROM messages m
          JOIN threads t ON t.id = m.thread_id

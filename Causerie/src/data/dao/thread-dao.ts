@@ -22,6 +22,7 @@ export class ThreadDAO {
             userId,
             title,
             topic,
+            language: options.language ?? null,
             voice: options.voice ?? false,
             live: Boolean(options.voice && options.live),
         });
@@ -57,6 +58,7 @@ export class ThreadDAO {
             userId,
             topicId,
             requestId,
+            language: options.language ?? null,
             voice: options.voice ?? false,
             live: Boolean(options.voice && options.live),
         });

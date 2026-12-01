@@ -22,10 +22,9 @@ interface Props {
     feedbackMessage: ConversationMessage | null;
     unreadFeedback: boolean;
     onRead: (messageId: string) => void;
-    onClose?: () => void;
 }
 export function LearningTools({ threadId, language, disabled, visible, activeTool,
-    onToolChange, focusRequest, feedbackMessage, unreadFeedback, onRead, onClose }: Props) {
+    onToolChange, focusRequest, feedbackMessage, unreadFeedback, onRead }: Props) {
     const id = useId();
     const root = useRef<HTMLElement>(null);
     const handledFocus = useRef(0);
@@ -46,7 +45,6 @@ export function LearningTools({ threadId, language, disabled, visible, activeToo
     return <section ref={root} className="learning-tools" aria-labelledby={`${id}-heading`} hidden={!visible}>
         <header className="learning-tools-heading">
             <h2 id={`${id}-heading`}>Learning Tools</h2>
-            {onClose && <button type="button" aria-label="Close learning tools" onClick={onClose}>×</button>}
         </header>
         <div className="learning-tools-tabs" role="tablist" aria-label="Learning tools">
             {TABS.map((tab, index) => <button key={tab.id} id={`${id}-tab-${tab.id}`} type="button" role="tab"

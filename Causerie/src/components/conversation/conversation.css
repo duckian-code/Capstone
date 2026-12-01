@@ -236,6 +236,7 @@
 }
 
 .cw-thread-dialog input,
+.cw-thread-dialog select,
 .cw-thread-dialog textarea {
     box-sizing: border-box;
     width: 100%;

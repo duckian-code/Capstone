@@ -20,9 +20,7 @@ interface Props {
 export function ConversationScreen(props: Props) {
     return (
         <StickyProvider key={props.userId} userId={props.userId}>
-            <DictionaryProvider key={props.context.language} language={props.context.language}>
-                <ConversationSession {...props} />
-            </DictionaryProvider>
+            <ConversationSession {...props} />
         </StickyProvider>
     );
 }
@@ -53,6 +51,7 @@ function ConversationSession({ userId, context }: Props) {
 
     const creationDialog = creationOpen ? (
         <ThreadCreationDialog
+            targetLanguage={context.language}
             creating={conversation.creatingThread}
             error={conversation.operationError}
             onClearError={conversation.clearCreationError}
@@ -179,69 +178,71 @@ function ConversationSession({ userId, context }: Props) {
                 )}
             </div>
 
-            <ConversationWorkspace
-                toolsOpen={toolsOpen}
-                onToolsOpenChange={changeToolsOpen}
-                userId={userId}
-                threads={conversation.threads}
-                activeThread={conversation.activeThread}
-                context={context}
-                messages={conversation.messages}
-                status={conversation.status}
-                selectedMessageId={selectedMessageId}
+            <DictionaryProvider key={`${userId}:${conversation.activeThread.id}:${conversation.activeThread.language ?? context.language}`} language={conversation.activeThread.language ?? context.language}>
+                <ConversationWorkspace
+                    toolsOpen={toolsOpen}
+                    onToolsOpenChange={changeToolsOpen}
+                    userId={userId}
+                    threads={conversation.threads}
+                    activeThread={conversation.activeThread}
+                    context={context}
+                    messages={conversation.messages}
+                    status={conversation.status}
+                    selectedMessageId={selectedMessageId}
 
-                mobileView={mobileView}
-                onMobileViewChange={setMobileView}
+                    mobileView={mobileView}
+                    onMobileViewChange={setMobileView}
 
-                sendDisabled={conversation.sendDisabled}
-                navigationDisabled={conversation.navigationDisabled}
+                    sendDisabled={conversation.sendDisabled}
+                    navigationDisabled={conversation.navigationDisabled}
 
-                historyLoading={conversation.historyLoading}
-                historyError={conversation.historyError}
-                onRetryHistory={conversation.reloadHistory}
-                onCreateThread={openCreation}
-                onRenameThread={conversation.renameThread}
-                onDeleteThread={async (id) => {
-                    const deletingActive = conversation.activeThread?.id === id;
+                    historyLoading={conversation.historyLoading}
+                    historyError={conversation.historyError}
+                    onRetryHistory={conversation.reloadHistory}
+                    onCreateThread={openCreation}
+                    onRenameThread={conversation.renameThread}
+                    onDeleteThread={async (id) => {
+                        const deletingActive = conversation.activeThread?.id === id;
 
-                    await conversation.deleteThread(id);
+                        await conversation.deleteThread(id);
 
-                    if (deletingActive) {
-                        setSelectedMessageId(null);
-                        setMobileView("threads");
-                    }
-                }}
+                        if (deletingActive) {
+                            setSelectedMessageId(null);
+                            setMobileView("threads");
+                        }
+                    }}
 
-                mascot={
-                    <MascotCanvas
-                        state={conversation.mascotState}
-                        onError={showError}
-                    />
-                }
-
-                onSelectThread={selectThread}
-                onSelectMessage={setSelectedMessageId}
-                onSend={(text) => {
-                    const sent = conversation.sendMessage(text);
-
-                    if (sent) {
-                        setSelectedMessageId(null);
+                    mascot={
+                        <MascotCanvas
+                            state={conversation.mascotState}
+                            onError={showError}
+                        />
                     }
 
-                    return sent;
-                }}
+                    onSelectThread={selectThread}
+                    onSelectMessage={setSelectedMessageId}
+                    onSend={(text) => {
+                        const sent = conversation.sendMessage(text);
 
-                canCancel={conversation.canCancel}
-                cancelling={conversation.cancelling}
-                pendingUserMessageId={conversation.pendingUserMessageId}
-                onCancel={async () => {
-                    setSelectedMessageId(null);
-                    return conversation.cancelTurn();
-                }}
+                        if (sent) {
+                            setSelectedMessageId(null);
+                        }
 
-                onVoiceSend={conversation.sendVoiceMessage}
-            />
+                        return sent;
+                    }}
 
+                    canCancel={conversation.canCancel}
+                    cancelling={conversation.cancelling}
+                    pendingUserMessageId={conversation.pendingUserMessageId}
+                    onCancel={async () => {
+                        setSelectedMessageId(null);
+                        return conversation.cancelTurn();
+                    }}
+
+                    onVoiceSend={conversation.sendVoiceMessage}
+                />
+
+            </DictionaryProvider>
             {creationDialog}
             <ErrorToast
                 toast={toast}

@@ -111,7 +111,6 @@ export function useConversationController(userId: string) {
             return;
         }
 
-        tutorial.exchange(turn.assistant.id, turn.user.id);
         const waiter = voiceWaiter.current;
         voiceWaiter.current = null;
         waiter?.resolve(turn.assistant);
@@ -152,6 +151,7 @@ export function useConversationController(userId: string) {
                 title: thread.title,
                 prompt: thread.topic,
                 createdAt: thread.created_at,
+                language: thread.language,
                 conversationMode: thread.conversation_mode,
                 liveConversation: thread.live_conversation === 1,
             }));
@@ -279,6 +279,10 @@ export function useConversationController(userId: string) {
                 putMessage(turn.user);
                 moveThreadToTop(turn.threadId);
             }
+
+            // Saved user messages are turns, even if the assistant later fails.
+            // Deduplication makes retry/recovery safe.
+            tutorial.exchange(turn.user.id, turn.user.id);
 
             if (turn.fullReply === null) {
                 typewriter.reset();
@@ -575,6 +579,7 @@ export function useConversationController(userId: string) {
                     title: thread.title,
                     prompt: thread.topic,
                     createdAt: thread.created_at,
+                    language: thread.language,
                     conversationMode: thread.conversation_mode,
                     liveConversation: thread.live_conversation === 1,
                 },

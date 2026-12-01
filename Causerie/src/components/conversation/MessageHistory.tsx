@@ -110,7 +110,7 @@ export function MessageHistory({threadId, prompt, messages, selectedMessageId, o
                 <ol className="cw-messages">
                     {messages.map((message) => (
                         <li key={message.id} className={`cw-message cw-message-${message.role}${showTail && message.id === latestAssistantId ? " cw-message-latest" : ""}`}>
-                            <article aria-label={message.role === "user" ? "Your message" : "Dot message"}>
+                            <article data-tutorial-message={message.id} aria-label={message.role === "user" ? "Your message" : "Dot message"}>
                                 <div className="cw-message-meta">
                                     <strong>
                                         {message.role === "user" ? "You" : "Dot"}

@@ -1,226 +1,94 @@
 import { useEffect, useState } from 'react';
 import type { ConversationMessage } from '../../data/models/conversation-types';
-import { eligible, LABELS, LESSONS, nextLesson, type Lesson } from '../../services/tutorial-model';
-import { tutorial, tutorialAction } from '../../services/tutorial';
+import { eligible, LABELS, LESSONS, type Lesson } from '../../services/tutorial-model';
+import { tutorialAction } from '../../services/tutorial';
 import { useTutorial } from './TutorialProvider';
 import { useSettings } from '../settings/SettingsMenus';
-import { TutorialPractice } from './TutorialPractice';
 import { dal } from '../../data/dal';
 import { reminders } from '../../services/reminders';
-import { TutorialDiscovery } from "./TutorialDiscovery";
+import { TutorialDiscovery } from './TutorialDiscovery';
+import { TutorialLayer, TutorialSpotlight } from './TutorialSpotlight';
 
 const COPY: Record<Lesson, string> = {
-    translation: 'Select one word in Dot’s message and choose Dictionary to see its meaning.',
-    hint: 'Select a phrase in a message and choose Get hint for a clue about its meaning.',
-    teacher: 'Ask Dot a question when you want help composing your reply.',
-    sticky: 'Attach your own note to a useful phrase or a correction you want to remember.',
-    goals: 'Choose what you would like to work on. You can change your goals later.',
-    reminders: 'Choose an optional practice schedule. Notifications require your permission.',
-    spelling: 'Use Check spelling on your draft. A result with no mistakes counts too.',
-    profile: 'Update your name, pronouns, and profile picture.',
-    settings: 'Adjust your language, goals, reminders, and application preferences.',
-    voice: 'Explore Text and Voice formats in New thread. You do not need to create a thread or use a microphone.',
+    translation: 'Highlight a word to look it up!',
+    hint: 'Highlight multiple words to request a hint',
+    teacher: 'Ask Dot for help with your reply!',
+    sticky: 'Highlight a word to make a note!',
+    goals: 'Choose a learning goal and save!',
+    reminders: 'Choose a practice reminder and save!',
+    spelling: 'Check the spelling in your draft.',
+    profile: 'Update your profile.',
+    settings: 'Explore your preferences.',
+    voice: 'Explore voice conversations.',
 };
-export function TutorialPanel({ messages, threadId, voice, busy, onCreateThread, onAskDot }: {
-    messages: ConversationMessage[]; threadId: string; voice: boolean; busy: boolean; onCreateThread: () => void; onAskDot: () => void;
+export function TutorialPanel({ messages, threadId, voice, busy, onCreateThread, onAskDot, onShowHistory }: {
+    messages: ConversationMessage[]; threadId: string; voice: boolean; busy: boolean;
+    onCreateThread: () => void; onAskDot: () => void; onShowHistory: () => void;
 }) {
     const store = useTutorial();
     const settings = useSettings();
-    const [quiet, setQuiet] = useState(false);
-    const [manual, setManual] = useState(false);
-    const [discovery, setDiscovery] = useState(false);
     const [collapsed, setCollapsed] = useState(false);
-    const [practice, setPractice] = useState<{ lesson: 'translation' | 'hint' | 'sticky'; message: ConversationMessage; text?: string } | null>(null);
-    const [correction, setCorrection] = useState<{ message: ConversationMessage; text: string } | null>(null);
-    const firstUser = messages.find(m => m.role === 'user' && (!store.state?.firstUserMessageId || m.id === store.state.firstUserMessageId));
     const state = store.state;
-    const next = state ? nextLesson(state) : undefined;
+    const current = state?.cursor;
+    const isDiscovery = !!current && LESSONS.indexOf(current) >= 6;
+    const source = [...messages].reverse().find(message => message.role === 'assistant' && message.content.trim());
     useEffect(() => {
-        const request = () => { setManual(true); setCollapsed(false); };
+        const request = () => { store.reveal(); setCollapsed(false); };
         window.addEventListener('causerie:tutorial-request', request);
         return () => window.removeEventListener('causerie:tutorial-request', request);
-    }, []);
-    useEffect(() => { setManual(false); }, [next]);
-    useEffect(() => { setPractice(null); setCorrection(null); }, [threadId]);
-    useEffect(() => {
-        setCorrection(null);
-        if (!firstUser || next !== 'sticky') return;
-        let alive = true;
-        // Existing feedback service reuses its in-flight request; never block the lesson on it.
-        void dal.feedback.forMessage(threadId, firstUser.id).then(result => {
-            const item = result.status === 'ready' ? result.feedback.corrections[0] : null;
-            if (alive && item?.original_text && firstUser.content.includes(item.original_text)) setCorrection({ message: firstUser, text: item.original_text });
-        }).catch(() => { /* A useful phrase remains available when feedback is unavailable. */ });
-        return () => { alive = false; };
-    }, [threadId, firstUser?.id, next]);
-    useEffect(() => {
-        let lastInput = 0;
-        const typing = () => { lastInput = Date.now(); setQuiet(false); };
-        const check = () => {
-            const selected = window.getSelection();
-            const focused = document.activeElement;
-            const editing = focused instanceof HTMLElement && focused.matches('input,textarea,[contenteditable="true"]');
-            const panel = document.querySelector('dialog[open], details[open]');
-            setQuiet(!busy && !tutorial.busy && !editing && !panel && (!selected || selected.isCollapsed) && Date.now() - lastInput > 1200);
-        };
-        document.addEventListener('input', typing, true);
-        const timer = window.setInterval(check, 250); check();
-        return () => { clearInterval(timer); document.removeEventListener('input', typing, true); };
-    }, [busy]);
-    const isDiscovery = !!next && LESSONS.indexOf(next) >= 6;
-    const due = !!state && (manual || eligible(state));
-    useEffect(() => { if (quiet && isDiscovery && due) setDiscovery(true); if (!isDiscovery) setDiscovery(false); }, [quiet, isDiscovery, due]);
-    useEffect(() => {
-        if (practice && !messages.some(m => m.id === practice.message.id && m.content === practice.message.content)) setPractice(null);
-    }, [messages, practice]);
-    const validCorrection = correction && messages.some(m => m.id === correction.message.id && m.content === correction.message.content) ? correction : null;
-    const source = [...messages].reverse().find(message => message.role === 'assistant' && message.content.trim());
+    }, [store]);
+
     function explore(id: Lesson) {
-        if (id === 'translation' || id === 'hint' || id === 'sticky') {
-            const chosen = id === 'sticky' && validCorrection ? validCorrection.message : source;
-            if (chosen) setPractice({ lesson: id, message: chosen, text: id === 'sticky' ? validCorrection?.text : undefined });
+        if (['translation', 'hint', 'sticky'].includes(id)) {
+            onShowHistory();
         } else if (id === 'goals' || id === 'reminders') {
             settings.openSection(id);
-            // Reviewing already-configured preferences during replay needs no destructive edit.
             if (store.replaying) {
                 const done = tutorialAction(id);
                 if (id === 'goals') void dal.goals.forUser(settings.user.id).then(value => { if (value.slots.some(Boolean)) done(); }).catch(() => {});
                 else void reminders.get(settings.user.id).then(value => { if (value.settings.enabled) done(); }).catch(() => {});
             }
-        }
-        else if (id === 'profile') settings.openProfile();
+        } else if (id === 'profile') settings.openProfile();
         else if (id === 'settings') settings.openSettings();
         else if (id === 'voice') onCreateThread();
-        else if (id === 'teacher') {
-            onAskDot();
-        } else {
-            const composer = document.querySelector<HTMLTextAreaElement>('.spelling-input textarea');
-            composer?.scrollIntoView({ block: 'nearest' }); composer?.focus();
-        }
+        else if (id === 'teacher') onAskDot();
+        else document.querySelector<HTMLTextAreaElement>('.spelling-input textarea')?.focus();
     }
-    const available = (id: Lesson) =>
-        !voice ||
-        !["translation", "hint", "sticky", "spelling"].includes(id);
-
-    const discoveryItems = LESSONS.slice(6).filter(
-        id => state?.steps[id] === "pending",
-    );
-
-    const showGuidance =
-        !!next &&
-        !isDiscovery &&
-        quiet &&
-        due &&
-        available(next) &&
-        (
-            !!source ||
-            !["translation", "hint", "sticky"].includes(next)
-        );
-
-    // "discovery" is latched once the checklist is introduced.
-    // Subsequent typing and response activity do not hide it.
-    const showDiscovery = isDiscovery && discovery;
-
-    return (
-        <>
-            {showDiscovery && (
-                <TutorialDiscovery
-                    items={discoveryItems}
-                    collapsed={collapsed}
-                    onToggle={() => setCollapsed(value => !value)}
-                    available={available}
-                    busy={busy || store.busy}
-                    onExplore={explore}
-                    onSkip={id => store.skip(id)}
-                    onSkipAll={() => store.skipDiscovery()}
-                    replaying={store.replaying}
-                    onExitReplay={() => store.endReplay()}
-                />
-            )}
-
-            {showGuidance && next && (
-                <aside
-                    className={
-                        next === "teacher"
-                            ? "tutorial-callout tutorial-callout--teacher"
-                            : "tutorial-callout"
-                    }
-                    aria-label="Onboarding guidance">
-                    {next === "teacher" ? (
-                        <p className="tutorial-teacher-question">
-                            Need some help making a response?
-                        </p>
-                    ) : (
-                        <>
-                            <p className="tutorial-eyebrow">
-                                {store.replaying
-                                    ? "Tutorial replay"
-                                    : "Explore Causerie"}
-                            </p>
-
-                            <h2>{LABELS[next]}</h2>
-                            <p>{COPY[next]}</p>
-                        </>
-                    )}
-
-                    {next === "sticky" && validCorrection && (
-                        <p>
-                            Try making a note about “
-                            {validCorrection.text}” from your message.
-                        </p>
-                    )}
-
-                    <div className="tutorial-actions">
-                        <button
-                            type="button"
-                            onClick={() => explore(next)}>
-                            {next === "teacher"
-                                ? "Yes please"
-                                : next === "goals"
-                                    ? "Choose a goal"
-                                    : next === "reminders"
-                                        ? "Set a reminder"
-                                        : "Try it"}
-                        </button>
-
-                        <button
-                            type="button"
-                            onClick={() => store.skip(next)}>
-                            {next === "teacher" ||
-                            next === "goals" ||
-                            next === "reminders"
-                                ? "Later"
-                                : "Continue"}
-                        </button>
-                    </div>
-
-                    {next !== "teacher" && (
-                        store.replaying ? (
-                            <button
-                                type="button"
-                                onClick={() => store.endReplay()}>
-                                Exit replay
-                            </button>
-                        ) : (
-                            <button
-                                type="button"
-                                onClick={() => store.skipAll()}>
-                                Skip tutorial
-                            </button>
-                        )
-                    )}
-                </aside>
-            )}
-
-            {practice && (
-                <TutorialPractice
-                    key={`${threadId}:${practice.lesson}:${practice.message.id}`}
-                    lesson={practice.lesson}
-                    message={practice.message}
-                    initialText={practice.text}
-                    onClose={() => setPractice(null)}
-                />
-            )}
-        </>
-    );
+    const available = (id: Lesson) => !voice || !['translation', 'hint', 'sticky', 'spelling'].includes(id);
+    const remaining = state ? LESSONS.filter(id => state.steps[id] === 'pending').length : 0;
+    if (!state || !current || remaining === 0) return null;
+    const due = eligible(state);
+    const needsMessage = ['translation', 'hint', 'sticky'].includes(current);
+    const usable = available(current) && (!needsMessage || !!source);
+    const selector = needsMessage
+        ? `[data-tutorial-message="${CSS.escape(source?.id ?? '')}"]`
+        : current === 'teacher' ? '.learning-tool-panel:not([hidden]) .cw-ask-dot-body'
+        : `#settings-section-${current}`;
+    const items = LESSONS.slice(6).filter(id => state.steps[id] === 'pending');
+    return <>
+        {isDiscovery && due && <TutorialDiscovery items={items} collapsed={collapsed}
+            onToggle={() => setCollapsed(value => !value)} available={available} busy={busy || store.busy}
+            onExplore={explore} onSkip={id => store.skip(id)} onSkipAll={() => store.skipDiscovery()}
+            replaying={store.replaying} onExitReplay={() => store.endReplay()} />}
+        <TutorialLayer>
+            {!isDiscovery && due && state.phase === 'intro' && <aside className="tutorial-coach tutorial-introduction" aria-label="Feature introduction">
+                <strong>{LABELS[current]}</strong>
+                <p>{usable ? COPY[current] : voice ? 'Try this in a written thread.' : 'A message from Dot is needed to try this.'}</p>
+                <div className="tutorial-coach-actions">
+                    <button type="button" disabled={!usable || busy || store.busy} onClick={() => { store.beginPractice(); explore(current); }}>Try it</button>
+                    <button type="button" disabled={store.busy} onClick={() => store.skip(current)}>Skip</button>
+                </div>
+            </aside>}
+            {!isDiscovery && due && state.phase === 'practice' && <TutorialSpotlight key={`${threadId}:${current}`}
+                selector={selector} extraSelector={current === "translation" ? ".learning-tool-panel:not([hidden]) .dictionary-result" : undefined} instruction={COPY[current]} onSkip={() => store.skip(current)} onReveal={() => explore(current)} />}
+            <nav className="tutorial-progress" aria-label="Onboarding progress">
+                <span role="status"><strong>{remaining}</strong> {remaining === 1 ? 'step' : 'steps'} left</span>
+                <button type="button" disabled={LESSONS.indexOf(current) === 0 || store.busy} onClick={() => store.navigate(-1)}>Back</button>
+                <button type="button" disabled={store.busy} onClick={() => store.navigate(1)}>Next</button>
+                <button type="button" className="tutorial-exit" onClick={() => store.replaying ? store.endReplay() : store.skipAll()}>
+                    {store.replaying ? 'Exit replay' : 'Skip tour'}
+                </button>
+            </nav>
+        </TutorialLayer>
+    </>;
 }

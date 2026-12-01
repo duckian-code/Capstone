@@ -118,6 +118,8 @@ export function ConversationWorkspace(props: Props) {
         threads: "Causerie", mascot: props.activeThread.title, history: "Conversation history",
         feedback: activeTool === "feedback" ? "Feedback" : "Learning Tools",
     }[props.mobileView];
+    const threadLanguage = props.activeThread.language ?? props.context.language;
+    const threadLanguageOption = LANGUAGE_OPTIONS.find(option => option.value === threadLanguage || option.locale === threadLanguage);
     const language = LANGUAGE_OPTIONS.find(option => option.value === props.context.language);
     useEffect(() => {
         if (!narrow) return;
@@ -224,7 +226,7 @@ export function ConversationWorkspace(props: Props) {
                 <div className="cw-language-context">
                     <h2>{language?.label ?? props.context.language}</h2>
                     {props.context.proficiency && <span className="cw-muted">{props.context.proficiency}</span>}
-                    <p className="cw-thread-language">Thread language: {language?.label ?? props.context.language}</p>
+                    <p className="cw-thread-language">Thread language: {threadLanguageOption?.label ?? threadLanguage}</p>
                 </div>
                 <div className="cw-context-goals">
                     <p>Learning goals</p>
@@ -254,7 +256,7 @@ export function ConversationWorkspace(props: Props) {
                 <div className="cw-partner">
                     <MascotStage threadId={props.activeThread.id} status={props.status}
                         message={latestAssistantMessage} historyUnavailable={!available}
-                        languageCode={language?.code} compact={!narrow}>
+                        languageCode={threadLanguageOption?.code} compact={!narrow}>
                         {props.mascot}
                     </MascotStage>
                 </div>
@@ -268,20 +270,20 @@ export function ConversationWorkspace(props: Props) {
                             onSelectMessage={selectMessage} feedbackBadges={feedback.badges}
                             visible={!narrow || props.mobileView === "history"}
                             latestAssistantId={latestAssistantMessage?.id} status={props.status}
-                            languageCode={language?.code} showTail={!narrow} pendingUserMessageId={props.pendingUserMessageId} />}
+                            languageCode={threadLanguageOption?.code} showTail={!narrow} pendingUserMessageId={props.pendingUserMessageId} />}
                 </div>
             </div>
             <div className="cw-compose-area">
                 <div className="tutorial-slot">
-                    <TutorialPanel onAskDot={() => openTool("ask")} messages={props.messages} threadId={props.activeThread.id}
+                    <TutorialPanel onShowHistory={() => { if (narrow) props.onMobileViewChange("history"); }} onAskDot={() => openTool("ask")} messages={props.messages} threadId={props.activeThread.id}
                         voice={props.activeThread.conversationMode === "voice"}
                         busy={props.sendDisabled || props.historyLoading || !!props.historyError} onCreateThread={props.onCreateThread} />
                 </div>
                 {props.activeThread.conversationMode === "voice" ? (
                     <VoiceComposer
-                        key={`${props.userId}:${props.activeThread.id}:${props.context.language}`}
+                        key={`${props.userId}:${props.activeThread.id}:${threadLanguage}`}
                         threadId={props.activeThread.id}
-                        language={props.context.language}
+                        language={threadLanguage}
                         live={props.activeThread.liveConversation ?? false}
                         disabled={props.sendDisabled}
                         canCancel={props.canCancel}
@@ -294,8 +296,8 @@ export function ConversationWorkspace(props: Props) {
                     <MessageComposer
                         userId={props.userId}
                         threadId={props.activeThread.id}
-                        key={`${props.userId}:${props.activeThread.id}:${props.context.language}`}
-                        language={props.context.language}
+                        key={`${props.userId}:${props.activeThread.id}:${threadLanguage}`}
+                        language={threadLanguage}
                         disabled={props.sendDisabled}
                         canCancel={props.canCancel}
                         cancelling={props.cancelling}
@@ -309,11 +311,11 @@ export function ConversationWorkspace(props: Props) {
         </section>
         <aside id="workspace-learning-tools" className="cw-tools" hidden={!toolsVisible}
             aria-label="Learning Tools" onKeyDown={toolsKeyDown}>
-            <LearningTools threadId={props.activeThread.id} language={props.context.language}
+            <LearningTools threadId={props.activeThread.id} language={threadLanguage}
                 disabled={props.navigationDisabled} visible={toolsVisible} activeTool={activeTool}
                 onToolChange={setActiveTool} focusRequest={toolFocusRequest} feedbackMessage={feedbackMessage}
                 unreadFeedback={Object.values(feedback.badges).some(badge => badge.unread)} onRead={feedback.markRead}
-                onClose={narrow ? undefined : closeTools} />
+                />
         </aside>
         <div id="tutorial-discovery-host" className="cw-tutorial-rail" />
     </main>;

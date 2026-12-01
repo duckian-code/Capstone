@@ -99,7 +99,7 @@ impl ContextManager {
         let profile: Option<(String, String)> = sqlx::query_as(
             "SELECT
         u.id,
-        COALESCE(NULLIF(TRIM(u.target_language), ''), 'French')
+        COALESCE(NULLIF(TRIM(t.language), ''), NULLIF(TRIM(u.target_language), ''), 'French')
      FROM threads t
      JOIN users u ON u.id = t.user_id
      JOIN app_state s
@@ -213,7 +213,7 @@ impl ContextManager {
         let row = sqlx::query_as::<_, (String, String, String)>(
             "SELECT
                 t.user_id,
-                COALESCE(NULLIF(TRIM(u.target_language), ''), 'French'),
+                COALESCE(NULLIF(TRIM(t.language), ''), NULLIF(TRIM(u.target_language), ''), 'French'),
                 m.content
              FROM messages m
              JOIN threads t ON t.id = m.thread_id

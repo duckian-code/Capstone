@@ -301,7 +301,7 @@ pub(crate) async fn thread_language(
     thread_id: &str,
 ) -> Result<String, CommandError> {
     sqlx::query_scalar::<_, String>(
-        "SELECT COALESCE(NULLIF(TRIM(u.target_language), ''), 'French')
+        "SELECT COALESCE(NULLIF(TRIM(t.language), ''), NULLIF(TRIM(u.target_language), ''), 'French')
          FROM threads t
          JOIN users u ON u.id = t.user_id
          JOIN app_state s ON s.id = 1 AND s.active_user_id = u.id
