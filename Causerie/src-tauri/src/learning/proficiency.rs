@@ -77,7 +77,8 @@ pub(crate) fn instructions(level: &str) -> Result<String, CommandError> {
     // app-specific speaking guideline, not an automated CEFR assessment rubric
     let baseline = match level {
         "A1" => "Use very common words, concrete situations, and short simple sentences.
-Express one idea at a time. Prefer direct questions.
+Express one idea at a time. When a question is useful, make it direct.
+Do not ask a question in every reply; a simple reaction can stand alone.
 Avoid unexplained idioms, figurative language, and layered clauses.
 Usually keep an ordinary reply to 1–3 short sentences.",
 

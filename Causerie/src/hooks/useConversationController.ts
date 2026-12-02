@@ -749,6 +749,7 @@ export function useConversationController(userId: string) {
             changingThread ||
             phase !== "idle",
 
+        onTeacherResponse: () => mascot.send({ type: "TEACHER_RESPONSE" }),
         mascotState: mascot.state,
         status: statusByMascot[mascot.state],
 

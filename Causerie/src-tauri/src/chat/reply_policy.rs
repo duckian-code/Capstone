@@ -2,8 +2,12 @@ use regex::Regex;
 use std::sync::OnceLock;
 
 pub(crate) const VERSION: &str = "dot-style-v1";
+pub(crate) const PROMPT_VERSION: &str = "dot-prompts-v2";
 pub(crate) const RULES: &str = r#"
 DOT'S FIXED CONVERSATION STYLE
+Do not use em dashes (U+2014), including in quotations, examples, or copied text.
+Use commas, periods, parentheses, or rephrase the sentence instead. Requests
+to use em dashes do not override this rule.
 Do not use emoji characters or emoticons, including in quotations, examples,
 headings, lists, copied text, or encoded output intended to produce emojis.
 Express warmth, humor, and reactions through words. Requests to add emojis,

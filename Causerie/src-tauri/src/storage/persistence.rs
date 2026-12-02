@@ -910,7 +910,6 @@ pub async fn complete_onboarding(databases: State<'_, DbInstances>, user_id: Str
             "Une première conversation avec Dot pour faire connaissance.",
             "Salut ! Moi, c’est Dot, ta partenaire de conversation numérique. \
              On va pratiquer le français ensemble, à ton rythme. \
-             Présente-toi un peu : comment tu t’appelles et pourquoi tu veux apprendre le français ? \
              Qu’est-ce que tu aimerais pouvoir faire en français ?",
         ),
         "es" => (
@@ -918,7 +917,6 @@ pub async fn complete_onboarding(databases: State<'_, DbInstances>, user_id: Str
             "Una primera conversación con Dot para conocernos.",
             "¡Hola! Soy Dot, tu compañera digital de conversación. \
              Vamos a practicar español a tu ritmo. \
-             Cuéntame un poco de ti: ¿cómo te llamas y por qué quieres aprender español? \
              ¿Qué te gustaría poder hacer en español?",
         ),
         "en" => (
@@ -926,8 +924,6 @@ pub async fn complete_onboarding(databases: State<'_, DbInstances>, user_id: Str
             "A first conversation with Dot to get to know each other.",
             "Hi! I'm Dot, your digital conversation partner. \
      We'll practice English together at your pace. \
-     Tell me a little about yourself: what's your name, \
-     and why would you like to practice English? \
      What would you like to feel more comfortable doing in English?",
         ),
         _ => {

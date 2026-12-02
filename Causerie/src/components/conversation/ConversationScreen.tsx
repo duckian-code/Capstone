@@ -130,21 +130,9 @@ function ConversationSession({ userId, context }: Props) {
         );
     }
 
-    const progressText = {
-        idle: "",
-        "saving-user": "Saving your message…",
-        streaming: "Receiving a reply…",
-        "saving-reply": "Saving the reply…",
-        animating: "Displaying the reply…",
-        failed: "",
-        cancelling: "Cancelling your message…",
-        "cancel-failed": "",
-    }[conversation.phase];
-
     return (
         <div className="conversation-screen">
-            <div className="conversation-operation">
-                <p role="status">{progressText}</p>
+            {(conversation.cancellationFailed || conversation.recoveryRequired) && <div className="conversation-operation">
                 {conversation.cancellationFailed && (
                     <p role="alert">
                         {conversation.operationError} Click Cancel again to retry cleanup.
@@ -176,10 +164,11 @@ function ConversationSession({ userId, context }: Props) {
                         </p>
                     </div>
                 )}
-            </div>
+            </div>}
 
             <DictionaryProvider key={`${userId}:${conversation.activeThread.id}:${conversation.activeThread.language ?? context.language}`} language={conversation.activeThread.language ?? context.language}>
                 <ConversationWorkspace
+                    onTeacherResponse={conversation.onTeacherResponse}
                     toolsOpen={toolsOpen}
                     onToolsOpenChange={changeToolsOpen}
                     userId={userId}

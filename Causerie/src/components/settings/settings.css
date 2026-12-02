@@ -373,3 +373,57 @@
         padding: 0.75rem;
     }
 }
+/* A persistent profile card: native nonmodal dialog, no backdrop/focus trap. */
+.settings-modal.assessment-profile-modal.profile-popover {
+    position: fixed;
+    inset: auto auto max(6rem, env(safe-area-inset-bottom)) clamp(0.75rem, 2vw, 2rem);
+    margin: 0;
+    width: min(430px, calc(100vw - 1.5rem));
+    max-height: calc(100dvh - 7.5rem);
+    z-index: 100;
+    background: var(--color-surface);
+    border-color: var(--color-border);
+    box-shadow: 0 16px 48px var(--color-shadow);
+    border-radius: 18px;
+    overscroll-behavior: contain;
+}
+.profile-popover .settings-modal-header {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding: 0.85rem 1.1rem;
+    background: var(--color-surface);
+    border-bottom: 1px solid var(--color-border);
+}
+.profile-popover .settings-form { padding: 0; }
+.profile-popover .profile-avatar-controls {
+    align-items: flex-end;
+    margin: 0 0 1.25rem;
+    padding: 1.6rem 1.1rem 1.1rem;
+    gap: 1rem;
+    background: linear-gradient(155deg, var(--color-surface-selected), var(--color-surface));
+    border-bottom: 1px solid var(--color-border);
+}
+.profile-popover .profile-avatar-button {
+    border: 3px solid var(--color-accent-primary);
+    box-shadow: 0 4px 14px var(--color-shadow);
+}
+.profile-popover .profile-avatar-button .settings-avatar,
+.profile-popover .profile-avatar-button .settings-avatar-fallback { width: 96px; height: 96px; }
+.profile-popover .profile-identity { min-width: 0; }
+.profile-popover .profile-identity h3 { margin: 0; font-size: 1.25rem; overflow-wrap: anywhere; }
+.profile-popover .profile-identity p { margin: 0.25rem 0 0.5rem; color: var(--color-text-secondary); }
+.profile-popover .profile-identity span { font-size: 0.75rem; color: var(--color-text-secondary); }
+.profile-popover .settings-fields { margin: 0 1.1rem 1.1rem; }
+.profile-popover .settings-fields input,
+.profile-popover .settings-fields select { border-radius: 10px; }
+.profile-popover .settings-save-bar { margin: 0 1.1rem 1.1rem; border-radius: 10px; }
+.profile-popover .settings-form > p { margin: 0 1.1rem 1rem; }
+.profile-popover .assessment-profile-history { padding: 1.1rem; }
+.profile-popover .assessment-profile-history > h3 { font-size: 1rem; }
+@media (max-width: 700px) {
+    .settings-modal.assessment-profile-modal.profile-popover {
+        inset: auto auto 1rem 0.75rem;
+        max-height: calc(100dvh - 2rem);
+    }
+}

@@ -10,15 +10,17 @@ interface Props {
     threadId: string;
     language: string;
     disabled?: boolean;
+    onResponse: () => void;
 }
 
-export function AskDotPanel({ threadId, language, disabled = false }: Props) {
+export function AskDotPanel({ threadId, language, disabled = false, onResponse }: Props) {
     const inputId = useId();
     const helpId = useId();
 
     const mounted = useRef(false);
     const inFlight = useRef(false);
 
+    const [shareLastTurn, setShareLastTurn] = useState(false);
     const [question, setQuestion] = useState("");
     const [answer, setAnswer] = useState<string | null>(null);
     const [error, setError] = useState<string | null>(null);
@@ -40,7 +42,7 @@ export function AskDotPanel({ threadId, language, disabled = false }: Props) {
         event.preventDefault();
 
         const text = question.trim();
-        if (!text || disabled || inFlight.current) return;
+        if (!text || text.length > 500 || disabled || inFlight.current) return;
 
         inFlight.current = true;
         setBusy(true);
@@ -54,11 +56,13 @@ export function AskDotPanel({ threadId, language, disabled = false }: Props) {
                 threadId,
                 language,
                 question: text,
+                shareLastTurn,
             });
 
             done();
             if (mounted.current) {
                 setAnswer(result);
+                onResponse();
             }
         } catch (reason: unknown) {
             if (mounted.current) {
@@ -81,7 +85,7 @@ export function AskDotPanel({ threadId, language, disabled = false }: Props) {
                 <p id={helpId} className="cw-muted">
                     Ask about grammar, vocabulary, pronunciation, or
                     expressions. Dot replies in {languageLabel}.
-                    Each question is independent.
+                    Conversation context is shared only if you select the option below.
                 </p>
 
                 <form onSubmit={submit} aria-busy={busy}>
@@ -94,14 +98,22 @@ export function AskDotPanel({ threadId, language, disabled = false }: Props) {
                         onChange={(event) => setQuestion(event.target.value)}
                         placeholder="How do I choose between these two words?"
                         rows={3}
-                        maxLength={1000}
+                        maxLength={500}
                         required
                         disabled={disabled || busy}
                     />
 
+                    <label className="cw-ask-dot-context">
+                        <input type="checkbox" checked={shareLastTurn} disabled={disabled || busy}
+                            onChange={event => setShareLastTurn(event.target.checked)} />
+                        <span>Ask about this conversation
+                            <small>Share only the last completed exchange: your message and Dot’s reply. Select this when your question is about that exchange.</small>
+                        </span>
+                    </label>
+
                     <div className="cw-ask-dot-actions">
                         <span className="cw-muted">
-                            {question.length}/1000
+                            {question.length}/500
                         </span>
 
                         <button

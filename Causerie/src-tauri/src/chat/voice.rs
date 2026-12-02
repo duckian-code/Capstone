@@ -8,7 +8,7 @@ use tauri::{AppHandle, State};
 use tauri_plugin_sql::DbInstances;
 use unicode_normalization::UnicodeNormalization;
 
-use crate::{ account::credentials, chat::{language_validation, validated_reply}, storage::database, CommandError };
+use crate::{ account::credentials, chat::{language_validation, reply_policy}, storage::database, CommandError };
 
 const MAX_RECORDING_BYTES: usize = 8 * 1024 * 1024;
 const MAX_RESPONSE_BYTES: usize = 16 * 1024 * 1024;
@@ -303,9 +303,10 @@ pub async fn speak_message(
         return Err(CommandError::app("This reply cannot be spoken."));
     }
 
-    let trusted_fallback = validated_reply::fallback(&current)?;
-    if text != trusted_fallback
-        && language_validation::assess_output(&text, &current).await?
+    if reply_policy::contains_emoji_or_emoticon(&text) {
+        return Err(CommandError::app("This reply did not pass style validation for speech."));
+    }
+    if language_validation::assess_output(&text, &current).await?
         != language_validation::Decision::Accepted
     {
         return Err(CommandError::app("This reply did not pass language validation for speech."));

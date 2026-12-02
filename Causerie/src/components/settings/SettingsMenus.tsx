@@ -232,13 +232,14 @@ interface ModalProps {
     title: string;
     className?: string;
     wide?: boolean;
+    nonModal?: boolean;
     dirty: boolean;
     busy: boolean;
     onClose: () => void;
     children: ReactNode;
 }
 
-function SettingsModal({title, className = "", wide = false, dirty, busy, onClose, children,}: ModalProps) {
+function SettingsModal({title, className = "", wide = false, nonModal = false, dirty, busy, onClose, children,}: ModalProps) {
     const dialogRef = useRef<HTMLDialogElement>(null);
     const [confirmClose, setConfirmClose] = useState(false);
 
@@ -247,25 +248,42 @@ function SettingsModal({title, className = "", wide = false, dirty, busy, onClos
         if (!dialog) return;
 
         const previousFocus = document.activeElement;
-        dialog.showModal();
+        if (nonModal) dialog.show();
+        else dialog.showModal();
 
         return () => {
+            const restoreFocus = !nonModal || dialog.contains(document.activeElement);
             dialog.close();
 
             if (
-                previousFocus instanceof HTMLElement &&
+                restoreFocus && previousFocus instanceof HTMLElement &&
                 previousFocus.isConnected
             ) {
                 previousFocus.focus();
             }
         };
-    }, []);
+    }, [nonModal]);
 
     useEffect(() => {
         if (!dirty) {
             setConfirmClose(false);
         }
     }, [dirty]);
+
+    useEffect(() => {
+        if (!nonModal) return;
+        const dismissOutside = (event: PointerEvent) => {
+            const dialog = dialogRef.current;
+            if (!dialog || !(event.target instanceof Node) || dialog.contains(event.target)) return;
+            // Assessment dialogs opened from the profile own their interactions.
+            if (document.querySelector('dialog:modal')) return;
+            if (busy) return;
+            if (dirty) setConfirmClose(true);
+            else onClose();
+        };
+        document.addEventListener('pointerdown', dismissOutside);
+        return () => document.removeEventListener('pointerdown', dismissOutside);
+    }, [nonModal, busy, dirty, onClose]);
 
     function requestClose() {
         if (busy) return;
@@ -285,6 +303,14 @@ function SettingsModal({title, className = "", wide = false, dirty, busy, onClos
             }
             aria-labelledby="settings-modal-title"
             aria-busy={busy}
+            aria-modal={!nonModal}
+            onKeyDown={event => {
+                if (nonModal && event.key === "Escape") {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    requestClose();
+                }
+            }}
             onCancel={(event) => {
                 event.preventDefault();
                 requestClose();
@@ -496,7 +522,7 @@ function ProfileMenu({ user, onSaved, onClose, historyRequest, assessmentOpen }:
     }
 
     return (
-        <SettingsModal title="Your profile" className="assessment-profile-modal" dirty={dirty} busy={busy} onClose={onClose}>
+        <SettingsModal title="Your profile" nonModal className="assessment-profile-modal profile-popover" dirty={dirty} busy={busy} onClose={onClose}>
             <form className="settings-form" onSubmit={save}>
                 <fieldset disabled={busy}>
                     <legend className="settings-sr-only">
@@ -508,15 +534,10 @@ function ProfileMenu({ user, onSaved, onClose, historyRequest, assessmentOpen }:
                             <Avatar source={avatar} name={name} />
                         </button>
 
-                        <div>
-                            <p>Click your picture to change it.</p>
-
-                            <button type="button" disabled={!avatar} onClick={() => {
-                                setAvatar(null);
-                                setSaved(false);
-                            }}>
-                                Use default picture
-                            </button>
+                        <div className="profile-identity">
+                            <h3>{name.trim() || "Your name"}</h3>
+                            <p>{pronouns || "Your pronouns"}</p>
+                            <span>Click your picture to change it</span>
                         </div>
                     </div>
 
@@ -532,7 +553,7 @@ function ProfileMenu({ user, onSaved, onClose, historyRequest, assessmentOpen }:
 
                     <div className="settings-fields">
                         <label htmlFor="profile-name">Name</label>
-                        <input id="profile-name" autoFocus={!historyRequest} value={name} maxLength={80} required autoComplete="given-name"
+                        <input id="profile-name" value={name} maxLength={80} required autoComplete="given-name"
                                onChange={(event) => {
                                    setName(event.currentTarget.value);
                                    setSaved(false);

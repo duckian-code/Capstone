@@ -13,6 +13,7 @@ const TABS: { id: LearningTool; label: string }[] = [
 ];
 interface Props {
     threadId: string;
+    onTeacherResponse: () => void;
     language: string;
     disabled: boolean;
     visible: boolean;
@@ -23,7 +24,7 @@ interface Props {
     unreadFeedback: boolean;
     onRead: (messageId: string) => void;
 }
-export function LearningTools({ threadId, language, disabled, visible, activeTool,
+export function LearningTools({ onTeacherResponse, threadId, language, disabled, visible, activeTool,
     onToolChange, focusRequest, feedbackMessage, unreadFeedback, onRead }: Props) {
     const id = useId();
     const root = useRef<HTMLElement>(null);
@@ -69,7 +70,7 @@ export function LearningTools({ threadId, language, disabled, visible, activeToo
         </div>
         {TABS.map(tab => <div key={tab.id} id={`${id}-panel-${tab.id}`} className="learning-tool-panel"
             role="tabpanel" aria-labelledby={`${id}-tab-${tab.id}`} hidden={activeTool !== tab.id} tabIndex={0}>
-            {tab.id === "ask" && <AskDotPanel key={`${threadId}:${language}`} threadId={threadId} language={language} disabled={disabled} />}
+            {tab.id === "ask" && <AskDotPanel onResponse={onTeacherResponse} key={`${threadId}:${language}`} threadId={threadId} language={language} disabled={disabled} />}
             {tab.id === "dictionary" && <DictionaryTool key={language} />}
             {tab.id === "feedback" && <>
                 <p className="cw-muted">Review feedback on a conversation message.</p>

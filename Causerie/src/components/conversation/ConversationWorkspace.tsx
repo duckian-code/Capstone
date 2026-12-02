@@ -33,6 +33,7 @@ interface Props {
     status: ConversationStatus;
     selectedMessageId: string | null;
     mascot: ReactNode;
+    onTeacherResponse: () => void;
 
     mobileView: MobileView;
     onMobileViewChange: (view: MobileView) => void;
@@ -312,7 +313,7 @@ export function ConversationWorkspace(props: Props) {
         </section>
         <aside id="workspace-learning-tools" className="cw-tools" hidden={!toolsVisible}
             aria-label="Learning Tools" onKeyDown={toolsKeyDown}>
-            <LearningTools threadId={props.activeThread.id} language={threadLanguage}
+            <LearningTools onTeacherResponse={props.onTeacherResponse} threadId={props.activeThread.id} language={threadLanguage}
                 disabled={props.navigationDisabled} visible={toolsVisible} activeTool={activeTool}
                 onToolChange={setActiveTool} focusRequest={toolFocusRequest} feedbackMessage={feedbackMessage}
                 unreadFeedback={Object.values(feedback.badges).some(badge => badge.unread)} onRead={feedback.markRead}
