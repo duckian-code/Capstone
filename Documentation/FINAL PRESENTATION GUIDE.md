@@ -12,7 +12,8 @@ DON'T TOUCH THE CAPSTONE DAY OF!!!
 	* What is it?
 	* Why did you create it?
 	* Personal story!!!
-* Demonstration 4-5 min - what you built NOT WHAT YOU WANTED TO MAKE - MOST IMPORTANT!!!
+* Demonstration 4-5 min - what you built NOT WHAT YOU WANTED TO MAKE - MOST IMPORTANT!!!This is not the end of development for Causerie, I plan on taking it even further and improving it far beyond what I was able to accomplish in just 10 weeks
+	* I'm just getting started
 	* Intro project
 	* Overview
 	* Main achievements (called 'pillars')

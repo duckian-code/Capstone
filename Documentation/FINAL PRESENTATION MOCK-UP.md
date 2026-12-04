@@ -108,3 +108,18 @@ Presentation Improvement Notes:
 	* I'm not done making Causerie, and I will continue to refine it after Capstone
 5. Give breaks the presentation (TAKE TIME TO BREATHE YOU GOTTA LOT TO SAY)
 	* Work breaks into the actual speech
+
+
+### Vocal Component FULL VERSION
+
+
+
+
+
+#### Alternates
+**ALTERNATE TRANSITIONS FOR CHALLENGES TO Q/A**
+Ethos -> "The refinements I'm proudest of came from watching people use Causerie and seeing where they got stuck. That's how I learned what needed to change"  
+  
+*Comedic Philosophy Oriented -> "My toughest tester was the one who kept asking 'Would I really use this?' Unfortunately, she was also the one writing the source code"*  
+  
+Comedic Dev Oriented -> "The last thing I learned was that 'I'll make one more small change' is a very flexible unit of time"
