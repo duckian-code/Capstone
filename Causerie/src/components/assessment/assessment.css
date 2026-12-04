@@ -1231,3 +1231,26 @@
         padding: .75rem;
     }
 }
+/* Completion uses the profile's summary cards, with detail available on demand. */
+.settings-modal .assessment-completion {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 0.5rem;
+}
+.settings-modal .assessment-completion-header { margin-bottom: 1.25rem; text-align: center; }
+.settings-modal .assessment-completion-header .profile-proficiency-eyebrow { margin-bottom: 0.4rem; color: var(--color-accent-warm); }
+.settings-modal .assessment-completion-header h3 { margin: 0; font-size: clamp(1.4rem, 3vw, 1.85rem); color: var(--color-text-primary); }
+.settings-modal .assessment-completion-header > p:last-child { margin: 0.5rem 0 0; color: var(--color-text-secondary); }
+.settings-modal .assessment-completion-note { margin-top: 1rem; font-size: 0.9rem; color: var(--color-text-secondary); }
+.settings-modal .assessment-completion-actions { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin: 1.25rem 0; }
+.settings-modal .assessment-completion-actions p { margin: 0; color: var(--color-text-secondary); font-size: 0.85rem; }
+.settings-modal button.assessment-completion-done { min-width: 110px; padding: 0.7rem 1.3rem; border-radius: 10px; background: var(--color-accent-primary); color: var(--color-accent-primary-text); border-color: var(--color-accent-primary); font-weight: 700; }
+.settings-modal .assessment-completion .assessment-results { min-width: 0; overflow-x: auto; }
+.settings-modal .assessment-completion :focus-visible { outline: 2px solid var(--color-accent-primary); outline-offset: 3px; }
+@media (max-width: 520px) {
+    .settings-modal .assessment-completion { padding: 0; }
+    .settings-modal .assessment-completion-actions { flex-direction: column; align-items: stretch; }
+    .settings-modal .assessment-completion .profile-proficiency-skills { grid-template-columns: 1fr; }
+    .settings-modal .assessment-completion .profile-proficiency-skills > div { grid-template-rows: auto; grid-template-columns: 1fr auto; align-items: center; padding: 0.75rem 0; text-align: left; }
+    .settings-modal .assessment-completion .profile-proficiency-skills > div + div { border-left: 0; border-top: 1px solid var(--color-border); }
+}

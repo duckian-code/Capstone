@@ -3,7 +3,8 @@ import { createPortal } from "react-dom";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import {assessments, skillName, type AssessmentResponse, TOO_DIFFICULT_ANSWER} from "../../services/assessment";
 import { parseCommandError } from "../../services/command-error";
-import { AssessmentResults, PassageText } from "./AssessmentResults";
+import { PassageText } from "./AssessmentResults";
+import { AssessmentCompletion } from "./AssessmentCompletion";
 
 export function AssessmentDialog({ userId, onClose, onCompleted }: {
     userId: string; onClose: () => void; onCompleted: () => void;
@@ -320,7 +321,7 @@ export function AssessmentDialog({ userId, onClose, onCompleted }: {
                         <div>
                             <dt>Levels explored</dt>
                             <dd>
-                                {info.config.levels[0]}–{info.config.levels.at(-1)}
+                                {info.config.levels[0]}–{info.config.levels[info.config.levels.length - 1]}
                             </dd>
                         </div>
                     </dl>
@@ -641,8 +642,7 @@ export function AssessmentDialog({ userId, onClose, onCompleted }: {
                 </form>
                 </div>
             )}
-            {view?.status === "completed" && <><p role="status">Assessment saved.</p><AssessmentResults record={view} />
-                <button type="button" onClick={onClose}>Done</button></>}
+            {view?.status === "completed" && <AssessmentCompletion record={view} onClose={onClose} />}
         </div>
         {pendingSkipSkill !== null && (
             <DifficultySkipDialog
