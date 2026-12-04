@@ -1,0 +1,56 @@
+[
+  {
+    "slide": 1,
+    "words": 18,
+    "text": " A PLACE TO PRACTICE CAUSERIE 01 Causerie Language comes alive\nwhen you use it. Lily McClellan   Bonjour !",
+    "notes": "0:00\u20131:00 | INTRODUCTION\nIntroduce yourself and Causerie. Connect your experience studying languages to the gap between studying and using them. Intended primarily for intermediate and advanced learners, with guidance to help newcomers get started. Introduce conversation, contextual support, and proficiency reflection verbally.\nTRANSITION: Before those tools can help, the learner needs to feel comfortable getting started."
+  },
+  {
+    "slide": 2,
+    "words": 31,
+    "text": " GETTING STARTED Guided onboarding makes the first step approachable. CAUSERIE 02    Your first moments in Causerie Recording placeholder  1 Set up Personalize  2 Explore Find your tools  3 Begin Start practicing",
+    "notes": "1:00\u20131:40 | ONBOARDING | Target recording: 20\u201325 seconds\nINTRODUCE: I designed onboarding to introduce Causerie gradually and help users find their footing.\nPLAY: Show two or three actual setup/guidance moments. Narrate the choices and one useful workspace tutorial cue; do not run the complete flow.\nHOLD: The aim is to make getting started approachable for people unfamiliar with the application. This is a design intention, not a measured usability claim.\nTRANSITION: Once oriented, the learner can start a conversation. End the clip in the workspace used in the next recording.\nPRODUCTION: Replace the marked frame with a 16:9 recording. Use on-click playback and live narration. Verify permissions and playback in Google Slides."
+  },
+  {
+    "slide": 3,
+    "words": 31,
+    "text": " PILLAR 01 / CONVERSATION A topic gives each conversation a purpose. CAUSERIE 03    A conversation with Dot Recording placeholder  1 Choose A topic  2 Write Your response  3 Connect Dot replies",
+    "notes": "1:40\u20132:50 | CONVERSATION | Target recording: 45\u201350 seconds\nINTRODUCE: Watch how a topic becomes a conversation.\nPLAY: Create a prepared French thread, show its learning goals, send a short message, and show Dot thinking and responding. Explain the French exchange briefly in English.\nHOLD: Each thread keeps the conversation focused and gives the learner a place to use the language.\nTRANSITION: Unfamiliar words and mistakes become opportunities to learn.\nPRODUCTION: Replace placeholder with actual recording; preserve screen scale across demo clips. Clearly indicate any shortened AI wait. Use on-click playback, muted audio, and live narration."
+  },
+  {
+    "slide": 4,
+    "words": 36,
+    "text": " PILLAR 02 / CONTEXTUAL SUPPORT Small learning moments stay close to the conversation. CAUSERIE 04    Feedback, vocabulary, and stickies Recording placeholder  1 Notice Review feedback  2 Understand Look up a word  3 Remember Make a mnemonic",
+    "notes": "2:50\u20134:00 | CONTEXTUAL SUPPORT | Target recording: 50\u201355 seconds\nINTRODUCE: Here is how the learner works through a difficult moment.\nPLAY: Open feedback on a prepared message. Explain one correction. Look up a word, then create a short mnemonic sticky. Use a mnemonic understandable to non-French speakers.\nHOLD: Personal associations and memory cues influenced the sticky-note feature. Frame this as research-informed design, not proof of learning efficacy.\nTRANSITION: To understand the broader skill profile, first we need a little context about CEFR.\nPRODUCTION: Use actual interactions and slow enough cursor movement to follow. Keep explanations in narration, not overlaid paragraphs."
+  },
+  {
+    "slide": 5,
+    "words": 26,
+    "text": " UNDERSTANDING PROFICIENCY CEFR gives language proficiency a shared scale. CAUSERIE 05 Basic user Independent user Proficient user  A1  A2  B1  B2  C1  C2 French assessment: A1\u2013C1",
+    "notes": "4:00\u20134:30 | CEFR\nCEFR is the Common European Framework of Reference for Languages. Explain the progression from basic to independent to proficient use. The full framework has six levels, A1\u2013C2. Causerie\u2019s current French assessment covers A1\u2013C1. The graphic is an ordered overview, not a claim that levels are equal learning distances.\nTRANSITION: Causerie uses this framework to describe separate skill estimates.\nSOURCE: Council of Europe, The CEFR Levels: https://www.coe.int/en/web/common-european-framework-reference-languages/level-descriptions\nSOURCE: Project Documentation/french-proficiency-source-guide.md and assessment implementation."
+  },
+  {
+    "slide": 6,
+    "words": 35,
+    "text": " PILLAR 03 / PROFICIENCY REFLECTION A skill profile reveals what to practice next. CAUSERIE 06    From a question to a skill profile Recording placeholder  1 Reading Understand  2 Vocabulary Choose words  3 Grammar Build meaning",
+    "notes": "4:30\u20135:30 | PROFICIENCY REFLECTION | Target recording: 30\u201335 seconds\nINTRODUCE: Different skills can develop at different rates.\nPLAY: Open the French assessment, answer one question, click next. Clearly cut to a completed assessment. Explain one real result and the separate reading, vocabulary, and grammar estimates.\nHOLD: Results help identify areas to practice. This is an estimate from draft questions, not certified CEFR placement. If showing placement progress, explain that it measures progress toward this test\u2019s threshold, not percentage of a language mastered. Label demonstration data when applicable.\nTRANSITION: Those are the pillars; now let me show you how I connected them.\nPRODUCTION: Replace frame with actual video. Do not fabricate results or improvement trends."
+  },
+  {
+    "slide": 7,
+    "words": 41,
+    "text": " HOW IT WORKS Connected systems support the learning experience. CAUSERIE 07  React + TypeScript Interface  Tauri + Rust Desktop + logic  XState + PixiJS Behavior + rendering  SQLite Local persistence  OpenAI AI interactions  WiktAPI Dictionary lookup Vite \u00b7 development & build",
+    "notes": "5:30\u20137:30 | TECHNOLOGY\nExplain the architecture through the message the audience just watched. React and TypeScript provide the interface; Tauri connects it to Rust application logic; SQLite stores conversations, preferences, and learning records. Rust communicates with external services including OpenAI and WiktAPI.\nXState coordinates mascot behavior and PixiJS renders Dot. They are associated with the frontend, rather than being a backend processing step. Vite supports development and building.\nThe connectors indicate major relationships, not an exhaustive execution sequence or strict dependency graph. All diagram components are editable.\nSuggested speaking beats: interface \u2192 application logic \u2192 persistence/services \u2192 mascot coordination. Consider simple reveals during refinement. Do not claim measured performance gains.\nTRANSITION: Connecting these pieces was also where I learned the most."
+  },
+  {
+    "slide": 8,
+    "words": 15,
+    "text": " WHAT I LEARNED Scaling Causerie changed how I organized it. CAUSERIE 08                         Prototype Integrate Reorganize",
+    "notes": "7:30\u20139:00 | RETROSPECTION\nUse your written experience from FINAL PRESENTATION MOCK-UP. Initial approach: prototype components as modules, then interface them through helpers. Unexpected challenge: scaling that approach to the full application. Response: cluster modules and organize application functions into layers.\nThe visual is a conceptual illustration of that story, not a measured architecture comparison. Before final delivery, add one concrete example to the narration and clarify what \u201clayering application functions dynamically\u201d meant in practice. Do not invent results.\nFinish positively with what the experience taught you about coordinating interface state, mascot behavior, AI requests, and persistence.\nTRANSITION: That work brought the original idea into a complete learning experience."
+  },
+  {
+    "slide": 9,
+    "words": 19,
+    "text": " PRACTICE / SUPPORT / REFLECTION Causerie brings the learning experience together. CAUSERIE 09  Practice  Support  Reflect Thank you. Questions?",
+    "notes": "9:00\u201310:00 | CONCLUSION\nReturn to your motivation: a welcoming, accessible place to practice foreign languages. Summarize the delivered experience verbally: topic-based conversations, contextual learning tools, and French proficiency reflection.\nExplain personal impact in your own words. Clarify whether improved capabilities refers to development, language learning, or both; do not claim measured learning outcomes without evidence. Mention your intention to share Causerie with like-minded learners. Thank the audience and invite questions.\n10:00\u201315:00 | Q&A\nPrepare answers about AI in the product versus AI development assistance; what you would change; assessment design and limitations; and the main technical challenge.\nREHEARSAL: Dress professionally, make eye contact, use natural humor, rehearse the full timing, and freeze the demonstrated build before presentation day. Keep local video files and still screenshots as fallbacks. Test embedded video playback on the actual account/setup. Do not assume Google Drive videos will work offline."
+  }
+]
