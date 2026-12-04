@@ -110,6 +110,16 @@ Presentation Improvement Notes:
 	* Work breaks into the actual speech
 
 
+FAC125 Demo Notes:
++ (prof) Credibility is VERY strong (very good)!
++ (prof/cisco) Pathos at beginning was GOOD with (holes but Causerie)
++ (prof) Logos/pathos/ethos good
++ (prof) Presentation adequately showed how much work it took (introducing challenges throughout notable)
+
+- (prof) Reduce time down a little bit (more efficient demo, more efficient transition)
+- (prof) [OPTIONAL/ALTERNATE] save time by having an audience member prime a question that answers
+- (me/prof) [CRITICAL] FIX THE VIDEOS AND PRACTICE TIMING WITH THEM
+
 ### Vocal Component FULL VERSION
 
 

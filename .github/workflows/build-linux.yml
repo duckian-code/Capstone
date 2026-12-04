@@ -1,0 +1,59 @@
+name: Build Linux test packages
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    defaults:
+      run:
+        working-directory: Causerie
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install Linux dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf xdg-utils libssl-dev libdbus-1-dev build-essential
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: Causerie/package-lock.json
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: Causerie/src-tauri -> target
+          key: linux-x64
+
+      - run: npm ci
+
+      - name: Build Linux packages
+        run: npm run tauri -- build --bundles deb,appimage
+
+      - name: Upload Debian package
+        uses: actions/upload-artifact@v4
+        with:
+          name: causerie-linux-x64-deb
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
+          path: Causerie/src-tauri/target/release/bundle/deb/*.deb
+
+      - name: Upload AppImage
+        uses: actions/upload-artifact@v4
+        with:
+          name: causerie-linux-x64-appimage
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
+          path: Causerie/src-tauri/target/release/bundle/appimage/*.AppImage

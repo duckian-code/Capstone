@@ -1,0 +1,51 @@
+name: Build macOS test package
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    defaults:
+      run:
+        working-directory: Causerie
+    runs-on: macos-latest
+    timeout-minutes: 90
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: Causerie/package-lock.json
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: Causerie/src-tauri -> target
+          key: macos-universal
+
+      - run: npm ci
+
+      - name: Build universal macOS disk image
+        # Ad-hoc signing allows testing without Apple credentials.
+        # Public distribution without Gatekeeper prompts requires Developer ID
+        # signing and Apple notarization instead.
+        env:
+          APPLE_SIGNING_IDENTITY: '-'
+        run: npm run tauri -- build --target universal-apple-darwin --bundles dmg
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: causerie-macos-universal
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
+          path: Causerie/src-tauri/target/universal-apple-darwin/release/bundle/dmg/*.dmg
